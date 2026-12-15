@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — New program (v6)</title>
+<meta name="claude:search" content="Shuka's New program flow in the soft-glass theme: four steps — choose the production (or create one inline), start from an earlier program or the production's usual setup, enter dates, city and venue, then review what carries over before creating the program. A live summary with the generated program code sits on the right.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Colours and components come from shuka-ui.css. Follows IA-v1 › Programs › New program. */
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+  .flow{padding:24px 28px 26px}
+  .flow .stepper{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px}
+  .q h2{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .q p{font-size:15px;color:var(--text-2);margin-top:4px}
+  .body{margin-top:22px}
+  .nav-btns{display:flex;align-items:center;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+  .nav-btns .grow{flex:1;font-size:13px;color:var(--text-3)}
+
+  /* Step 1 */
+  .qrow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .qrow .q{flex:1;min-width:240px}
+  .pick{width:100%;border-collapse:separate;border-spacing:0}
+  .pick th{font-size:12.5px;font-weight:600;color:var(--text-2);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .pick td{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2);white-space:nowrap}
+  .pick tr.pr{cursor:pointer}
+  .pick tr.pr:hover td{background:rgba(255,255,255,.6)}
+  .pick tr.on td{background:var(--card-solid)}
+  .pick tr.on td:first-child{box-shadow:inset 2px 0 0 var(--sel)}
+  .pick .radio{display:inline-block;vertical-align:middle}
+  .pick .nm{display:flex;align-items:center;gap:12px}
+  .pick .nm img{width:36px;height:36px;border-radius:10px;object-fit:cover;flex:none}
+  .pick .nm b{display:block;color:var(--ink);font-weight:600;font-size:14.5px}
+  .pick .nm small{font-size:12px;color:var(--text-3);letter-spacing:.06em;font-weight:600}
+  .pick td.num,.pick th.num{text-align:right}
+  .pick td.num{color:var(--ink);font-weight:600}
+  .ptbl{overflow-x:auto}
+  .pick .radio{width:20px;height:20px;border-radius:50%;border:2px solid #CFD0D8;position:relative}
+  .pick tr.on .radio{border-color:var(--ink)}
+  .pick tr.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+  .inline{margin-bottom:18px;padding:20px;border-radius:20px;background:var(--sunk);display:none}
+  .inline.show{display:block}
+  .inline .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-top:14px}
+  .inline .bar{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+
+  /* Step 2 */
+  .starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .pick .nm .why{display:block;font-size:12px;color:var(--text-3)}
+  .choice h3{font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .choice .d{font-size:13.5px;color:var(--text-2);margin-top:4px}
+  .earlier{margin-top:20px}
+  .earlier h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:10px}
+  .ep{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:10px;align-items:center}
+  .ep img{width:48px;height:48px;border-radius:14px;object-fit:cover}
+  .ep .bd{flex:1}
+  .ep b{display:block;font-size:15px;color:var(--ink);font-weight:600}
+  .ep span{font-size:13px;color:var(--text-2)}
+  .ep .radio{margin-top:0}
+
+  /* Step 3 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+  .codebox{margin-top:22px;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--sunk)}
+  .codebox i{font-size:22px;color:var(--text-2)}
+  .codebox small{display:block;font-size:12.5px;color:var(--text-2)}
+  .codebox b{font-size:17px;letter-spacing:.04em;color:var(--ink)}
+
+  /* Step 4 */
+  .carry{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .carry .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);color:var(--ink);flex:none}
+  .carry .bd{flex:1}
+  .carry b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+  .carry span{font-size:13px;color:var(--text-2)}
+  .carry .val{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;margin-right:6px}
+  .carry.off b,.carry.off .val{color:var(--text-3)}
+  .carry-w{border-bottom:1px solid var(--line)}
+  .carry-w .carry{border-bottom:0}
+  .subt{margin:-4px 0 14px 60px;overflow-x:auto}
+  .subt table{width:100%;border-collapse:collapse;font-size:13px;color:var(--text-2)}
+  .subt td{padding:5px 10px 5px 0;border-top:1px dashed var(--line);white-space:nowrap}
+  .subt td.r{text-align:right;color:var(--ink);font-weight:500}
+  .subt .muted{color:var(--text-3)}
+  .startsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+  .startsw div{padding:14px 16px;border-radius:16px;background:var(--sunk)}
+  .startsw small{display:block;font-size:12.5px;color:var(--text-2)}
+  .startsw b{display:block;font-size:19px;font-weight:600;color:var(--ink);margin-top:2px}
+  .startsw b.grn{color:var(--pos)}.startsw b.red{color:var(--neg)}
+  .sum .r .dd{display:block;font-size:12px;font-weight:400;color:var(--text-3)}
+  @media (max-width:767px){.starts,.grid2{grid-template-columns:minmax(0,1fr)}.startsw{grid-template-columns:repeat(2,minmax(0,1fr))}.subt{margin-left:0}.carry{flex-wrap:wrap}}
+  .stays{margin-top:20px;display:flex;gap:14px;padding:16px 18px;border-radius:18px;background:var(--sunk)}
+  .stays i{font-size:22px;color:var(--text-2);margin-top:2px}
+  .stays b{display:block;color:var(--ink);font-weight:600}
+  .stays span{font-size:13.5px;color:var(--text-2)}
+
+  /* Live summary */
+  .sum{position:sticky;top:104px;overflow:hidden}
+  .sum .sh{display:flex;align-items:center;gap:12px;padding:20px 22px 12px;border-bottom:1px solid var(--line)}
+  .sum .sh img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none}
+  .sum .sh div{flex:1;min-width:0}
+  .sum .sh small{display:block;font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+  .sum .sh b{display:block;font-size:16px;font-weight:700;color:var(--ink)}
+  .sum .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .sum .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,10,14,.7))}
+  .sum .pic .t{position:absolute;left:20px;bottom:16px;right:20px;color:#fff;z-index:1}
+  .sum .pic .t small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#E3E3EA}
+  .sum .pic .t b{display:block;font-size:22px;font-weight:700;line-height:1.2}
+  .sum .pic .badge{position:absolute;top:14px;left:16px;z-index:1;background:rgba(255,255,255,.92)}
+  .sum .rows{padding:8px 22px 6px}
+  .sum .r{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
+  .sum .r b{color:var(--ink);font-weight:600;text-align:right}
+  .sum .r b.empty{color:var(--text-3);font-weight:400}
+  .sum .chips{display:flex;flex-wrap:wrap;gap:6px;padding:14px 22px}
+  .sum .next{margin:4px 22px 22px;padding:14px 16px;border-radius:16px;background:var(--sunk);font-size:13.5px;color:var(--text-2);display:flex;gap:10px}
+  .sum .next i{font-size:19px;color:var(--g2)}
+  .sum .next b{color:var(--ink)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1300px){.wrap{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" class="on" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i>Programs <i class="ti ti-chevron-right"></i><b>New program</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>New program</h1>
+        <p>Stage a production in a new city. Four short steps; you can change anything later.</p>
+      </div>
+      <div class="acts">
+        <a class="btn" href="programs-v6.html" style="text-decoration:none"><i class="ti ti-x"></i>Cancel</a>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="card flow">
+        <div class="stepper" id="stepper"></div>
+        <div id="stage"></div>
+        <div class="nav-btns">
+          <button class="btn" id="back"><i class="ti ti-arrow-left"></i>Back</button>
+          <span class="grow" id="saved"><i class="ti ti-cloud-check" style="vertical-align:-3px"></i> Draft saved</span>
+          <button class="btn dark" id="next">Continue<i class="ti ti-arrow-right"></i></button>
+        </div>
+      </section>
+
+      <aside class="card sum" id="sum"></aside>
+    </div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<script>
+{
+  // All figures from CLIENT-DATA.md (as of Mon 30 Nov 2026). The example being made: CR Mysuru, Sat 13 Mar 2027.
+  const TODAY = new Date(2026, 10, 30);
+  const L = n => '₹' + n.toLocaleString('en-IN');
+  const PRODS = {
+    CR:{name:'Chidambara Rahasyam',code:'CR',img:'cr',programs:2,roles:12,lines:14,budget:587000,latest:'Malaysia · 31 Jan 2026'},
+    SH:{name:'Sundara Hanuman',code:'SH',img:'sh',programs:1,roles:7,lines:15,budget:584000,latest:'Chennai · Sun 24 Jan 2027 · planning'},
+  };
+  // Earlier programs you can copy from. fees/lines/money are null when the data doesn't say.
+  const EARLIER = {
+    CR:[{c:'Bengaluru',d:'Sat 3 Jan 2026',why:'The program you came from',fund:'Tickets via Tikkl',s:'In progress',
+         roles:12,artists:10,fees:310000,tasks:8,lines:14,linesAmt:277000,money:['Tikkl',800000]},
+        {c:'Malaysia',d:'31 Jan – 1 Feb 2026',why:'The latest · grant funded',fund:'TFA, Malaysia grant',s:'Fully settled',
+         roles:12,artists:null,fees:null,tasks:null,lines:null,linesAmt:null,money:['TFA, Malaysia grant',500000]}],
+    SH:[{c:'Chennai',d:'Sun 24 Jan 2027',why:'Still being planned',fund:'Tickets via Tikkl',s:'Planning',
+         roles:7,artists:4,fees:290000,tasks:8,lines:15,linesAmt:294000,money:['Tikkl',750000]}],
+  };
+  // Bengaluru's 8 tasks, dates measured from the show (weeks; negative = before).
+  const TASKS = [['Confirm venue and date',-8],['Agree artist fees',-5],['Open ticket sales on Tikkl',-4],['Design poster',-4],['Book lighting and sound',-3],['Arrange food, travel and stay',-1],['Collect all bills',1],['Settle',4]];
+  const GROUPS = [['Venue, generator, ambience and parking',75000],['Lighting, sound and photos',145000],['Promotion and props',28000],['Food, security and waste',29000]];
+  const CITY = {Bengaluru:'BLR',Chennai:'MAA',Mysuru:'MYS'};
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const params = new URLSearchParams(location.search);
+  const S = {
+    step:Math.min(4,Math.max(1,+(params.get('step')||1))), prod:PRODS[params.get('prod')] ? params.get('prod') : 'CR',
+    start:'copy', from:0, newProd:params.get('newprod')==='1',
+    date:'Sat 13 Mar 2027', city:'Mysuru', cityCode:'MYS', venue:'',
+    carry:{roles:true,artists:true,fees:true,tasks:true,budget:true,money:true},
+  };
+  const STEPS = ['Production','Start from','When and where','Review'];
+  const $ = id => document.getElementById(id);
+
+  function parseDate(t) {
+    const m = /(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})/.exec(t || '');
+    if (!m || MON.indexOf(m[2]) < 0) return null;
+    return new Date(+m[3], MON.indexOf(m[2]), +m[1]);
+  }
+  const fmt = d => `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const daysAway = () => { const d = parseDate(S.date); return d ? Math.round((d - TODAY) / 864e5) : null; };
+  function code() {
+    const c = (S.cityCode || CITY[S.city] || 'XXX').toUpperCase();
+    const d = parseDate(S.date);
+    const date = d ? String(d.getFullYear()).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') : 'YYMMDD';
+    return `SHK-${S.prod}-${c}-${date}-04`;
+  }
+  const src = () => S.start === 'copy' ? EARLIER[S.prod][S.from] : null;
+
+  function stepper() {
+    $('stepper').innerHTML = STEPS.map((t,i) => {
+      const n = i+1, cls = n < S.step ? 'done' : n === S.step ? 'now' : '';
+      return (i ? `<span class="step-line${n <= S.step ? ' done' : ''}"></span>` : '') +
+        `<button class="step ${cls}" data-go="${n}"><span class="n">${n < S.step ? '<i class="ti ti-check"></i>' : n}</span>${t}</button>`;
+    }).join('');
+    $('stepper').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const to = +b.dataset.go; if (to <= S.step) { S.step = to; return draw(); }
+      // Going ahead checks each step on the way, like pressing Continue.
+      let guard = 0; while (S.step < to && guard++ < 4) { const was = S.step; $('next').click(); if (S.step === was) break; } });
+  }
+
+  function step1() {
+    const row = k => { const p = PRODS[k]; return `<tr class="pr ${S.prod===k?'on':''}" data-p="${k}"><td style="width:44px"><span class="radio"></span></td>
+      <td><div class="nm"><img src="photos/${p.img}.jpg" alt=""><div><b>${p.name}</b><small>${p.code}</small></div></div></td>
+      <td class="num">${p.programs}</td><td class="num">${p.roles}</td><td class="num">${L(p.budget)}</td><td>${p.latest}</td></tr>`; };
+    return `<div class="qrow"><div class="q"><h2>Which production is this?</h2><p>A program is one staging of a production in one city.</p></div>
+      <button class="btn" id="np"><i class="ti ti-plus"></i>Add production</button></div>
+      <div class="body">
+        <div class="inline ${S.newProd?'show':''}" id="inl">
+          <b style="color:var(--ink);font-size:15px">Add a production</b><div style="font-size:13px;color:var(--text-2)">Saved on its own in Productions. It won't create a program until you finish this form.</div>
+          <div class="row2"><div class="field"><label>Title</label><div class="input"><input placeholder="Title of the show"></div></div>
+            <div class="field"><label>Short code <em>2–3 letters</em></label><div class="input"><input placeholder="XX" maxlength="3" style="text-transform:uppercase;letter-spacing:.1em"></div></div></div>
+          <div class="bar"><button class="btn sm" id="npc">Cancel</button><button class="btn sm dark">Save production</button></div>
+        </div>
+        <div class="ptbl"><table class="pick"><thead><tr><th></th><th>Production</th><th class="num">Programs</th><th class="num">Usual roles</th><th class="num">Usual costs</th><th>Latest program</th></tr></thead>
+        <tbody>${row('CR')}${row('SH')}</tbody></table></div>
+      </div>`;
+  }
+  function step2() {
+    const p = PRODS[S.prod], list = EARLIER[S.prod];
+    const badge = s => s==='In progress'?'b-pos':s==='Planning'?'b-grey':'b-grey';
+    return `<div class="q"><h2>How do you want to start?</h2><p>We copy the setup so you don't type it again. Nothing is final until you review it.</p></div>
+      <div class="body"><div class="starts">
+        <div class="choice ${S.start==='copy'?'on':''}" data-s="copy"><span class="radio"></span><div><h3>Copy a program <span class="badge b-info">Fastest</span></h3><div class="d">Roles, artists, fees, tasks, budget and money in.</div></div></div>
+        <div class="choice ${S.start==='usual'?'on':''}" data-s="usual"><span class="radio"></span><div><h3>The usual list</h3><div class="d">${p.roles} roles and ${p.lines} cost lines only.</div></div></div>
+        <div class="choice ${S.start==='empty'?'on':''}" data-s="empty"><span class="radio"></span><div><h3>An empty program</h3><div class="d">Start from nothing.</div></div></div>
+      </div>
+      ${S.start==='copy' ? `<div class="earlier"><h4>Copy from</h4><div class="ptbl"><table class="pick"><thead><tr><th></th><th>Program</th><th>Date</th><th>Money in from</th><th>Status</th></tr></thead><tbody>
+        ${list.map((e,i)=>`<tr class="pr ${S.from===i?'on':''}" data-f="${i}"><td style="width:44px"><span class="radio"></span></td><td><div class="nm"><img src="photos/${p.img}.jpg" alt=""><div><b>${p.code} · ${e.c}</b><span class="why">${e.why}</span></div></div></td><td>${e.d}</td><td>${e.fund}</td><td><span class="badge ${badge(e.s)}">${e.s==='Fully settled'?'<i class="ti ti-lock" style="font-size:13px"></i>':''}${e.s}</span></td></tr>`).join('')}
+        </tbody></table></div></div>` : ''}
+      </div>`;
+  }
+  function step3() {
+    const f = (id,label,val,icon,opt,hint,ph='') => `<div class="field"><label>${label}${opt?'<em>optional</em>':''}</label><div class="input"><i class="ti ti-${icon}"></i><input data-k="${id}" value="${val}" placeholder="${ph}"></div>${hint?`<span class="hint" ${id==='date'?'id="dhint"':''}>${hint}</span>`:''}</div>`;
+    const da = daysAway();
+    return `<div class="q"><h2>When and where?</h2><p>One program is one city. You can add more shows in the same city later.</p></div>
+      <div class="body"><div class="grid2">
+        ${f('date','Show date',S.date,'calendar',false,da!==null?`${da} days from today`:'Type a date like Sat 13 Mar 2027')}
+        ${f('venue','Venue',S.venue,'building',true,'You can add this later when it is confirmed.','Add later')}
+        ${f('city','City',S.city,'map-pin')}
+        ${f('cityCode','City code',S.cityCode,'abc',false,'From Settings · City codes')}
+      </div>
+      <div class="codebox"><i class="ti ti-hash"></i><div><small>Program code, made automatically</small><b id="codeval">${code()}</b></div><span class="badge b-grey" style="margin-left:auto">Production · City · Date · Number</span></div>
+      </div>`;
+  }
+  function plan(e) {
+    if (!e || e.fees === null || e.linesAmt === null) return null;
+    const costs = (S.carry.fees ? e.fees : 0) + (S.carry.budget ? e.linesAmt : 0);
+    const ideation = Math.round(costs * 0.1), misc = Math.round((costs + ideation) * 0.1);
+    const money = S.carry.money ? e.money[1] : 0;
+    return {costs, ideation, misc, money, surplus: money - costs - ideation - misc};
+  }
+  function step4() {
+    const e = src(), p = PRODS[S.prod], show = parseDate(S.date);
+    const tdate = w => show ? fmt(new Date(show.getTime() + w*7*864e5)) : '—';
+    const rel = w => `${Math.abs(w)} week${Math.abs(w)>1?'s':''} ${w<0?'before':'after'}`;
+    const isBlr = e && S.prod==='CR' && S.from===0;
+    let items;
+    if (e) items = [
+      ['roles','users','Roles',`${e.roles} roles${S.prod==='CR'?', including Chande and Sitar':''}`,`${e.roles} roles`],
+      ['artists','user-check','Artists',e.artists ? `${e.artists} artists, each marked "to confirm"` : 'Who played last time, each marked "to confirm"', e.artists ? `${e.artists} to confirm` : 'to confirm'],
+      ['fees','currency-rupee','Fees',`${e.c} fees, as a starting point`, e.fees ? L(e.fees) : '—'],
+      ['tasks','checklist','Tasks','Dates move with the new show', e.tasks ? `${e.tasks} tasks` : '—'],
+      ['budget','chart-donut','Budget',e.lines ? `${e.lines} cost lines plus the house rules` : `${e.c} cost lines plus the house rules`, e.linesAmt ? L(e.linesAmt) : '—'],
+      ['money','arrow-down-left','Money in',`${e.money[0]}, expected`,L(e.money[1])],
+    ];
+    else if (S.start==='usual') items = [
+      ['roles','users','Roles',`The usual roles for ${p.name}, no artists`,`${p.roles} roles`],
+      ['budget','chart-donut','Cost lines','The usual cost lines, amounts left empty',`${p.lines} lines`],
+    ];
+    else items = [];
+    const sub = k => {
+      if (!isBlr || !S.carry[k]) return '';
+      if (k==='tasks') return `<div class="subt"><table><tbody>${TASKS.map(t=>`<tr><td>${t[0]}</td><td class="muted">${rel(t[1])}</td><td class="r">${tdate(t[1])}</td></tr>`).join('')}</tbody></table></div>`;
+      if (k==='budget') return `<div class="subt"><table><tbody>${GROUPS.map(g=>`<tr><td>${g[0]}</td><td></td><td class="r">${L(g[1])}</td></tr>`).join('')}<tr><td>House rules: Shuka ideation 10%, misc 10% kept aside</td><td></td><td class="r muted">added</td></tr></tbody></table></div>`;
+      return '';
+    };
+    const pl = plan(e);
+    const from = e ? `${p.code} ${e.c} (${e.d})` : S.start==='usual' ? 'the usual list' : 'an empty program';
+    return `<div class="q"><h2>Review what comes over</h2><p>Starting from <b style="color:var(--ink)">${from}</b>. Switch off anything you want to start fresh.</p></div>
+      <div class="body">${items.length ? items.map(([k,ic,t,d,v]) => `<div class="carry-w"><div class="carry ${S.carry[k]?'':'off'}"><span class="ic"><i class="ti ti-${ic}"></i></span><div class="bd"><b>${t}</b><span>${d}</span></div><span class="val">${v}</span><button class="switch ${S.carry[k]?'on':''}" data-c="${k}" aria-label="Bring over ${t}"></button></div>${sub(k)}</div>`).join('')
+        : `<div class="stays" style="margin-top:0"><i class="ti ti-file"></i><div><b>Nothing comes over</b><span>The program starts empty. Add roles, tasks and costs on its page.</span></div></div>`}
+      ${pl ? `<div class="startsw"><div><small>Costs planned</small><b>${L(pl.costs)}</b></div><div><small>Shuka ideation 10%</small><b>${L(pl.ideation)}</b></div><div><small>Misc kept aside 10%</small><b>${L(pl.misc)}</b></div><div><small>Planned surplus</small><b class="${pl.surplus<0?'red':'grn'}">${pl.surplus<0?'−':''}${L(Math.abs(pl.surplus))}</b></div></div>` : ''}
+      <div class="stays"><i class="ti ti-lock"></i><div><b>Never copied</b><span>Bills, payments and money received stay with ${e ? p.code+' '+e.c : 'the earlier programs'}. The new program starts with ₹0 received and ₹0 paid.</span></div></div>
+      </div>`;
+  }
+
+  function summary() {
+    const p = PRODS[S.prod], e = src(), da = daysAway();
+    const val = (v, d) => v ? `<b>${v}</b>` : `<b class="empty">${d}</b>`;
+    const startTxt = e ? `${p.code} ${e.c}` : S.start==='usual' ? 'The usual list' : 'An empty program';
+    const keys = e ? Object.keys(S.carry) : S.start==='usual' ? ['roles','budget'] : [];
+    const carried = S.step >= 2 ? keys.filter(k => S.carry[k]).map(k => ({roles:'Roles',artists:'Artists',fees:'Fees',tasks:'Tasks',budget:'Budget',money:'Money in'})[k]) : [];
+    $('sum').innerHTML = `<div class="sh"><img src="photos/${p.img}.jpg" alt=""><div><small>New program</small><b>${p.name}${S.step>=3 && S.city ? ' · '+S.city : ''}</b></div><span class="badge b-grey">Planning</span></div>
+      <div class="rows">
+        <div class="r"><span>Production</span><b>${p.name} (${p.code})</b></div>
+        <div class="r"><span>Start from</span>${S.step>=2 ? `<b>${startTxt}</b>` : '<b class="empty">Next step</b>'}</div>
+        <div class="r"><span>Date</span>${S.step>=3 ? val(S.date + (da!==null ? `<small class="dd">in ${da} days</small>` : ''),'—') : '<b class="empty">—</b>'}</div>
+        <div class="r"><span>City · Venue</span>${S.step>=3 ? val(S.city ? S.city+' · '+(S.venue || 'venue later') : '','—') : '<b class="empty">—</b>'}</div>
+        <div class="r" style="border:0"><span>Program code</span>${S.step>=3 ? `<b id="sumcode" style="letter-spacing:.03em">${code()}</b>` : '<b class="empty">Made from city and date</b>'}</div>
+      </div>
+      ${carried.length ? `<div class="chips">${carried.map(c=>`<span class="badge b-pos"><i class="ti ti-check" style="font-size:13px"></i>${c}</span>`).join('')}</div>` : ''}
+      <div class="next"><i class="ti ti-sparkles"></i><span>After you create it, Shuka opens the program on <b>Artists and roles</b> so you can confirm people and fees.</span></div>`;
+  }
+
+  function draw() {
+    stepper();
+    $('stage').innerHTML = [step1,step2,step3,step4][S.step-1]();
+    $('back').style.display = S.step === 1 ? 'none' : '';
+    $('next').innerHTML = S.step === 4 ? '<i class="ti ti-check"></i>Create program' : 'Continue<i class="ti ti-arrow-right"></i>';
+    summary();
+    const st = $('stage');
+    st.querySelectorAll('[data-p]').forEach(c => c.onclick = () => { S.prod = c.dataset.p; S.from = 0; draw(); });
+    const np = $('np'); if (np) np.onclick = () => { S.newProd = true; draw(); };
+    const npc = $('npc'); if (npc) npc.onclick = () => { S.newProd = false; draw(); };
+    st.querySelectorAll('[data-s]').forEach(c => c.onclick = () => { S.start = c.dataset.s; draw(); });
+    st.querySelectorAll('[data-f]').forEach(c => c.onclick = () => { S.from = +c.dataset.f; draw(); });
+    st.querySelectorAll('[data-c]').forEach(c => c.onclick = () => { S.carry[c.dataset.c] = !S.carry[c.dataset.c]; draw(); });
+    st.querySelectorAll('input[data-k]').forEach(i => i.oninput = () => {
+      S[i.dataset.k] = i.value;
+      if (i.dataset.k === 'city' && CITY[i.value]) { S.cityCode = CITY[i.value]; const cc = st.querySelector('input[data-k="cityCode"]'); if (cc) cc.value = S.cityCode; }
+      const cv = $('codeval'); if (cv) cv.textContent = code();
+      const dh = $('dhint'), da = daysAway(); if (dh) dh.textContent = da !== null ? `${da} days from today` : 'Type a date like Sat 13 Mar 2027';
+      summary();
+    });
+  }
+  $('back').onclick = () => { if (S.step > 1) { S.step--; draw(); } };
+  $('next').onclick = () => {
+    if (S.step < 4) { S.step++; draw(); return; }
+    $('next').innerHTML = '<i class="ti ti-circle-check"></i>Program created';
+    $('saved').innerHTML = `<b style="color:var(--pos)">${code()}</b> is ready. Opening Artists and roles…`;
+  };
+  draw();
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

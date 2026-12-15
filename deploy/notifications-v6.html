@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Notifications (v6)</title>
+<meta name="claude:search" content="Shuka's Notifications screen in the minimal soft-glass theme: everything that needs attention or just happened, grouped by day, filterable by Needs action, Money, Tasks, Bills, Programs and Team, with inline actions and a panel to choose what you're notified about.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Opened from the bell in the top bar. */
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+  .bar{display:flex;align-items:center;gap:12px;padding:14px 16px 6px 24px;flex-wrap:wrap}
+  .bar .tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.06);font-size:11.5px;line-height:19px;text-align:center}
+  .bar .tabs .n.neg{background:var(--neg-t);color:var(--neg)}
+  .bar .tabs button.on .n{background:var(--ink);color:#fff}
+  .bar .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .seg{display:inline-flex;gap:2px;padding:4px;background:var(--sunk);border-radius:var(--r-pill)}
+  .seg button{border:0;background:none;border-radius:var(--r-pill);padding:7px 12px;font:500 13px 'Figtree';color:var(--text-2);cursor:pointer}
+  .seg button.on{background:var(--card-solid);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .day{padding:16px 24px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .list{padding:0 12px 12px}
+  .n-row{position:relative;display:flex;gap:14px;align-items:flex-start;padding:14px 14px 14px 30px;border-radius:18px}
+  .n-row:hover{background:rgba(255,255,255,.7)}
+  .n-row + .n-row{margin-top:2px}
+  .n-row .dot{position:absolute;left:11px;top:30px;width:8px;height:8px;border-radius:50%;background:var(--g2)}
+  .n-row.read .dot{display:none}
+  .n-row .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);color:var(--ink);position:relative}
+  .n-row .ic.neg{background:var(--neg-t);color:var(--neg);box-shadow:none}
+  .n-row .ic.pos{background:var(--pos-t);color:var(--pos);box-shadow:none}
+  .n-row .ic.warn{background:var(--warn-t);color:var(--warn);box-shadow:none}
+  .n-row .ic.info{background:var(--info-t);color:var(--info);box-shadow:none}
+  .n-row img.av{width:42px;height:42px}
+  .n-row .bd{flex:1;min-width:0}
+  .n-row .t{font-size:14.5px;color:var(--text-2);line-height:1.45}
+  .n-row .t b{color:var(--ink);font-weight:600}
+  .n-row.read .t{color:var(--text-3)}
+  .n-row .meta{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--text-3);flex-wrap:wrap}
+  .n-row .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .n-row .when{font-size:12.5px;color:var(--text-3);white-space:nowrap;margin-top:2px}
+  .empty{padding:60px 24px;text-align:center;color:var(--text-2)}
+  .empty i{font-size:38px;color:var(--pos)}
+  .empty b{display:block;font-size:18px;color:var(--ink);margin:8px 0 2px}
+  .side{display:flex;flex-direction:column;gap:20px;position:sticky;top:104px}
+  .pad{padding:4px 22px 18px}
+  .opt{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .opt:last-child{border-bottom:0}
+  .opt .oi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font-size:17px;color:var(--ink);flex:none}
+  .opt .bd{flex:1}
+  .opt b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+  .opt span{font-size:12.5px;color:var(--text-2)}
+  .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 22px 20px}
+  .sum div{padding:14px;border-radius:16px;background:var(--sunk)}
+  .sum small{display:block;font-size:12.5px;color:var(--text-2)}
+  .sum b{font-size:22px;color:var(--ink)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;display:grid;grid-template-columns:1fr 1fr}}
+  @media (max-width:767px){.side{grid-template-columns:minmax(0,1fr)}.bar{padding-left:16px}.list{padding:0 4px 8px}.n-row{padding-left:24px}.n-row .when{display:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Notifications</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications" style="box-shadow:0 0 0 1px var(--sel)"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Notifications</h1>
+        <p id="sub"></p>
+      </div>
+      <div class="acts">
+        <button class="btn" id="readall"><i class="ti ti-checks"></i>Mark all as read</button>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="card">
+        <div class="bar">
+          <div class="tabs" id="tabs"></div>
+          <div class="r"><div class="seg" id="only"><button data-v="all" class="on">All</button><button data-v="unread">Unread</button></div></div>
+        </div>
+        <div id="feed"></div>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <div class="card-h"><div><h2>This week</h2><p>Mon 30 Nov – Sun 6 Dec</p></div></div>
+          <div class="sum">
+            <div><small>Needs you</small><b id="cAct">0</b></div>
+            <div><small>Unread</small><b id="cUn">0</b></div>
+            <div><small>Due to pay</small><b style="font-size:18px">₹1,52,400</b></div>
+            <div><small>Bills to sort</small><b>1</b></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-h"><div><h2>Notify me about</h2><p>Just for you, Sindhuri</p></div></div>
+          <div class="pad">
+            <div class="opt"><span class="oi"><i class="ti ti-alert-circle"></i></span><div class="bd"><b>Payments and tasks due</b><span>2 days before, and when overdue</span></div><button class="switch on" aria-label="Payments and tasks due"></button></div>
+            <div class="opt"><span class="oi"><i class="ti ti-checklist"></i></span><div class="bd"><b>Tasks given to me</b><span>When someone assigns you a task</span></div><button class="switch on" aria-label="Tasks given to me"></button></div>
+            <div class="opt"><span class="oi"><i class="ti ti-receipt"></i></span><div class="bd"><b>New bills uploaded</b><span>Grouped, at most once an hour</span></div><button class="switch on" aria-label="New bills uploaded"></button></div>
+            <div class="opt"><span class="oi"><i class="ti ti-arrow-down-left"></i></span><div class="bd"><b>Money received</b><span>Tikkl and grants</span></div><button class="switch on" aria-label="Money received"></button></div>
+            <div class="opt"><span class="oi"><i class="ti ti-users"></i></span><div class="bd"><b>Artists confirmed or dropped</b><span>For programs you lead</span></div><button class="switch on" aria-label="Artist changes"></button></div>
+            <div class="opt"><span class="oi"><i class="ti ti-mail"></i></span><div class="bd"><b>Morning email summary</b><span>Every day at 8:00</span></div><button class="switch" aria-label="Morning email summary"></button></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const P = n => `<img class="av" src="photos/people/${n}.jpg" alt="">`;
+  const I = (i, c) => `<span class="ic ${c||''}"><i class="ti ti-${i}"></i></span>`;
+  // day, type, unread, icon, text, meta, time, actions, needsAction
+  const N = [
+    ['Today','tasks',1,I('alert-circle','neg'),'<b>Book lighting and sound</b> is 5 days late. It was due on Wed 25 Nov.','SH · Chennai · your task','',[['Open task','dark','program-workspace-v6.html?p=sh-maa&s=tasks'],['Mark done','','done']],1,'program-workspace-v6.html?p=sh-maa&s=tasks'],
+    ['Today','tasks',1,I('alert-circle','neg'),'<b>Collect all bills after the show</b> is late. It was due on 10 Jan. The videographer has not sent a bill yet.','CR · Bengaluru · your task','',[['Open task','','program-workspace-v6.html?p=cr-blr&s=tasks']],1,'program-workspace-v6.html?p=cr-blr&s=tasks'],
+    ['Today','money',1,I('arrow-down-left','neg'),'<b>Tikkl still owes ₹2,00,000</b>, due on 10 Jan. ₹6,00,000 came in on 7 Jan. Bengaluru can’t be settled until this is in.','CR · Bengaluru · ticket sales','',[['Record received','dark','rm:in'],['View','','program-workspace-v6.html?p=cr-blr&s=in']],1,'program-workspace-v6.html?p=cr-blr&s=in'],
+    ['Today','money',1,I('bulb','neg'),'<b>Shree Lights bill ₹34,000 is late</b> (bill of 5 Jan). The Kiran Photography bill of ₹15,000 (8 Jan) is also waiting.','CR · Bengaluru · bills to pay','',[['Pay','dark','rm:pay:bill'],['View','','program-workspace-v6.html?p=cr-blr&s=pay']],1,'program-workspace-v6.html?p=cr-blr&s=pay'],
+    ['Today','money',1,I('user-dollar','warn'),'<b>Pay 3 artists ₹75,000</b>: Nidhaga Karunad ₹40,000, Pathangi Brothers ₹20,000 and Samarth S ₹15,000.','CR · Bengaluru · artist fees','',[['Pay','','rm:pay:fee']],1,'program-workspace-v6.html?p=cr-blr&s=artists'],
+    ['Today','money',1,I('arrow-back-up','warn'),'<b>Pay back ₹28,400</b>: Vinay ₹16,800 (generator and rehearsal lunch) and Chandana ₹11,600 (props and rehearsal snacks).','CR · Bengaluru · pay back','',[['Pay back','','rm:pay:back']],1,'people-v6.html'],
+    ['Today','team',1,P('vinay'),'<b>Vinay</b> has agreed <b>4 of 7 artist fees</b>, due by 10 Dec. Violin, Angada dancer and Nadaswaram are open. <b>Janardhan</b> asked ₹45,000 for violin; ₹40,000 is planned.','SH · Chennai · artists','',[['Open artists','','program-workspace-v6.html?p=sh-maa&s=artists']],0,'program-workspace-v6.html?p=sh-maa&s=artists'],
+    ['Today','programs',1,I('calendar-event','info'),'<b>Coming up for Sundara Hanuman · Chennai:</b> Vinay sends the stage plan to the sabha on Fri 4 Dec, Chandana starts the poster by 15 Dec, and you open ticket sales on Tikkl on 20 Dec.','SH · Chennai · 55 days to the show','',[],0,'program-workspace-v6.html?p=sh-maa&s=tasks'],
+    ['Last week','bills',1,I('photo','warn'),'A <b>bill photo</b> was dropped for Chidambara Rahasyam · Bengaluru. It needs an amount and a cost line before it counts.','Bills to sort · needs details','Sat 28 Nov',[['Sort bill','','bills-v6.html']],1,'bills-v6.html'],
+    ['Last week','team',0,I('database'),'<b>Backup made.</b> All Shuka data was saved.','Data and backup','Sat 28 Nov',[],0,'data-backup-v6.html'],
+    ['Earlier','money',0,P('sindhuri'),'<b>You</b> paid <b>Vinay</b> a <b>₹20,000 advance</b> from Shuka money, with a UPI screenshot. ₹40,000 of his ₹60,000 fee is due from 24 Jan.','SH · Chennai · artist fees','Fri 20 Nov',[],0,'person-v6.html?id=vinay'],
+    ['Earlier','programs',0,P('vinay'),'<b>Vinay</b> confirmed <b>Narada Gana Sabha</b> for Sun 24 Jan 2027.','SH · Chennai · venue','Thu 12 Nov',[],0,'program-workspace-v6.html?p=sh-maa'],
+    ['Earlier','programs',0,I('lock','pos'),'<b>Chidambara Rahasyam · Malaysia is fully settled.</b> ₹2,30,000 went into the Shuka fund (surplus ₹1,50,000 and ideation ₹80,000).','CR · Malaysia','Sun 1 Feb',[],0,'program-workspace-v6.html?p=cr-malaysia'],
+  ];
+  const TABS = [['all','All'],['action','Needs action'],['money','Money'],['tasks','Tasks'],['bills','Bills'],['programs','Programs'],['team','Team']];
+  const q = new URLSearchParams(location.search);
+  let tab = q.get('t') || 'all', only = 'all';
+
+  function draw() {
+    const fit = n => (tab === 'all' || (tab === 'action' ? n[8] : n[1] === tab)) && (only === 'all' || n[2]);
+    const cnt = k => N.filter(n => (k === 'all' || (k === 'action' ? n[8] : n[1] === k)) && n[2]).length;
+    $('tabs').innerHTML = TABS.map(([k,t]) => { const c = cnt(k); return `<button data-t="${k}" class="${k===tab?'on':''}">${t}${c?`<span class="n ${k==='action'?'neg':''}">${c}</span>`:''}</button>`; }).join('');
+    const rows = N.filter(fit);
+    const days = [...new Set(rows.map(n => n[0]))];
+    $('feed').innerHTML = rows.length ? days.map(d => `<div class="day">${d}</div><div class="list">` + rows.filter(n => n[0] === d).map(n => `
+      <div class="n-row ${n[2]?'':'read'}" style="cursor:pointer" title="Open" data-i="${N.indexOf(n)}"><span class="dot"></span>${n[3]}
+        <div class="bd"><div class="t">${n[4]}</div><div class="meta">${n[8]?'<span class="badge b-neg">Needs action</span>':''}<span>${n[5]}</span></div>
+          ${n[7].length?`<div class="acts">${n[7].map(a=>{const k=a[2]||'';const rm=k.startsWith('rm:')?k.split(':'):null;return rm?`<button class="btn sm ${a[1]}" data-rm="${rm[1]}"${rm[2]?` data-t="${rm[2]}"`:''}>${a[0]}</button>`:k==='done'?`<button class="btn sm ${a[1]}" data-done="1">${a[0]}</button>`:`<a class="btn sm ${a[1]}" href="${k}" style="text-decoration:none">${a[0]}</a>`}).join('')}</div>`:''}</div>
+        <span class="when">${n[6]}</span></div>`).join('') + '</div>').join('')
+      : `<div class="empty"><i class="ti ti-circle-check"></i><b>You’re all caught up</b>Nothing new here. We’ll let you know when something needs you.</div>`;
+    const un = N.filter(n => n[2]).length;
+    $('sub').innerHTML = un ? `<b>${un} unread</b>, ${N.filter(n => n[8]).length} need you. Newest first.` : 'Everything is read.';
+    $('cAct').textContent = N.filter(n => n[8]).length; $('cUn').textContent = un;
+    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+    document.querySelectorAll('.n-row').forEach(r => r.onclick = e => { const n = N[+r.dataset.i];
+      if (e.target.closest('[data-done]')) { const was = [n[2], n[8]]; n[2] = 0; n[8] = 0; n[7] = []; n[4] = n[4].replace(/ is 5 days late\. It was due on Wed 25 Nov\./, ' is done.'); draw(); return window.SA && SA.toast('Task marked done', () => { [n[2], n[8]] = was; location.reload(); }); }
+      if (e.target.closest('button, a')) { n[2] = 0; return; }
+      n[2] = 0; if (n[9]) location.href = n[9]; else draw(); });
+  }
+  $('readall').onclick = () => { N.forEach(n => n[2] = 0); draw(); };
+  document.querySelectorAll('#only button').forEach(b => b.onclick = () => { only = b.dataset.v; document.querySelectorAll('#only button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  document.querySelectorAll('.side .switch').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  draw();
+}
+</script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

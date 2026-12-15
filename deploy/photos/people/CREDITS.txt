@@ -1,0 +1,5 @@
+Team portraits (sample data), from Unsplash (free licence), cropped to 160px:
+- sindhuri.jpg  supplied by the client (Dec 2026)
+- chandana.jpg  photo-1726156619056-5de67024df67
+- vinay.jpg     photo-1670110531916-41045e83cb0a
+- artists (adamya, akash, archana, chandana, chandana-priya, janardhan, nidhaga, pathangi, samarth, sharath, vinay): supplied by the client (Dec 2026)

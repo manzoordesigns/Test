@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Artists and team (v6)</title>
+<meta name="claude:search" content="Shuka's Artists and team screen in the minimal soft-glass theme: everyone Shuka works with — artists, crew and team — with programs this year, fees paid and still to pay, money to pay back to the team, and an Add person form.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Artists and team. Minimal: KPIs, one slim strip, one table. */
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--sunk);color:var(--ink);flex:none}
+  .strip .bd{flex:1}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .bar{display:flex;align-items:center;gap:10px;padding:8px 24px 6px;flex-wrap:wrap}
+  .bar .search{margin-left:0;width:320px;height:44px;box-shadow:0 0 0 1px var(--line)}
+  .bar .chip{height:44px;box-shadow:0 0 0 1px var(--line)}
+  .tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.05);font-size:12px;line-height:20px;text-align:center}
+  .tabs button.on .n{background:var(--ink);color:#fff}
+  .tbl{padding:12px 24px 18px}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .table tbody tr{cursor:pointer}
+  .who{display:flex;align-items:center;gap:14px}
+  .who .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;flex:none}
+  .who b{display:block;font-size:15px}
+  .who span{font-size:12.5px;color:var(--text-3)}
+  .muted{color:var(--text-3)!important}
+  .red{color:var(--neg)!important}
+  .grn{color:var(--pos)!important}
+  .empty{display:none;padding:40px;text-align:center;color:var(--text-2)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+
+  /* Add person modal (same as New production) */
+  .scrim{position:fixed;inset:0;background:rgba(22,22,30,.38);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50}
+  .scrim.show{display:flex}
+  .modal{width:640px;max-width:calc(100vw - 40px);background:var(--card-solid);border-radius:28px;box-shadow:0 40px 90px -30px rgba(20,20,50,.5);overflow:hidden}
+  .modal .mh{display:flex;align-items:flex-start;gap:12px;padding:24px 26px 6px}
+  .modal .mh h2{font-size:22px;font-weight:700;color:var(--ink)}
+  .modal .mh p{font-size:14px;color:var(--text-2);margin-top:2px}
+  .modal .mh .x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk);font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .modal .mb{padding:18px 26px;display:flex;flex-direction:column;gap:16px}
+  .dup{display:none;padding:14px 16px;border-radius:16px;background:var(--warn-t);font-size:14px;color:var(--text-2)}
+  .dup.show{display:block}
+  .dup b{color:var(--ink)}
+  .dup .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .seg .choice{padding:12px 14px;align-items:center}
+  .seg .choice b{color:var(--ink);font-size:14.5px}
+  .modal .mf{display:flex;align-items:center;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line)}
+  .modal .mf span{flex:1;font-size:13px;color:var(--text-3)}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" class="on" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Artists and team</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Artists and team</h1>
+        <p>Everyone Shuka works with, what they've played, and what they're owed.</p>
+      </div>
+      <div class="acts">
+        <button class="btn dark" data-open><i class="ti ti-user-plus"></i>Add person</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-users"></i></span></div><small>People</small><div class="v"><b>12</b><span class="badge b-grey">11 artists · 3 team</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-clock-dollar"></i></span></div><small>Fees to pay now</small><div class="v"><b>₹75,000</b><span class="badge b-neg">3 artists</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-calendar-time"></i></span></div><small>Fees due later</small><div class="v"><b>₹1,70,000</b><span class="badge b-grey">4 people · after shows</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-arrow-back-up"></i></span></div><small>To pay back</small><div class="v"><b>₹28,400</b><span class="badge b-warn">2 people</span></div></div>
+    </section>
+
+    <section class="card strip"><span class="si"><i class="ti ti-arrow-back-up"></i></span>
+      <div class="bd"><b>Pay back Vinay ₹16,800</b><span>For 2 Bengaluru bills he paid from his pocket. Chandana is also owed ₹11,600.</span></div>
+      <a class="btn sm" href="person-v6.html?id=vinay&s=reimb" style="text-decoration:none">View</a><button class="btn sm dark" data-rm="pay" data-t="back">Pay back ₹16,800</button></section>
+
+    <section class="card">
+      <div class="card-h">
+        <div><h2>People</h2><p id="count">12 people</p></div>
+        <div class="r"><div class="tabs" id="tabs">
+          <button class="on" data-t="all">All<span class="n">12</span></button>
+          <button data-t="artist">Artists<span class="n">11</span></button>
+          <button data-t="team">Team<span class="n">3</span></button>
+          <button data-t="owed">Owed money<span class="n">8</span></button>
+        </div></div>
+      </div>
+      <div class="bar">
+        <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Find a name or a role" style="border:0;background:none;font:inherit;color:var(--text);outline:none;width:100%"></label>
+        <button class="chip"><i class="ti ti-sparkles"></i>Any skill<i class="ti ti-chevron-down" style="font-size:16px"></i></button>
+        <button class="chip"><i class="ti ti-masks-theater"></i>Any production<i class="ti ti-chevron-down" style="font-size:16px"></i></button>
+      </div>
+      <div class="tbl">
+        <table class="table" id="list">
+          <thead><tr><th>Person</th><th>Type</th><th class="num">Amount</th><th>Money</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="empty">No one matches. Try another tab or search.</div>
+      </div>
+    </section>
+    <p class="foot">Sample data for design review, from the client’s artist list.</p>
+  </div>
+</div>
+
+<!-- Add person -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-labelledby="mt">
+    <div class="mh"><div><h2 id="mt">Add person</h2><p>Only a name is needed now. Add the rest when you have it.</p></div><button class="x" data-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+    <div class="mb">
+      <div class="field"><label>Type</label><div class="seg">
+        <div class="choice on" data-c><span class="radio"></span><b>Artist</b></div>
+        <div class="choice" data-c><span class="radio"></span><b>Crew</b></div>
+        <div class="choice" data-c><span class="radio"></span><b>Team</b></div>
+      </div></div>
+      <div class="row2">
+        <div class="field"><label>Full name</label><div class="input"><input id="nm" placeholder="e.g. Kavya Raghavan"></div></div>
+        <div class="field"><label>Skill <em>optional</em></label><div class="input"><input placeholder="e.g. Dancer, Violin"></div></div>
+        <div class="field"><label>Phone <em>optional</em></label><div class="input"><i class="ti ti-phone"></i><input placeholder="+91"></div></div>
+        <div class="field"><label>City <em>optional</em></label><div class="input"><i class="ti ti-map-pin"></i><input placeholder="Bengaluru"></div></div>
+      </div>
+      <div class="dup" id="dup"></div>
+      <div class="field"><label>How to pay them <em>optional</em></label><div class="input"><i class="ti ti-building-bank"></i><input placeholder="UPI ID or bank details"></div><span class="hint">Only Admins can see payment details.</span></div>
+    </div>
+    <div class="mf"><span>Fees are agreed per program, not here.</span><button class="btn" data-close>Cancel</button><button class="btn dark"><i class="ti ti-check"></i>Add person</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const COL = ['#E9709E','#B57AE8','#7D9CF0','#E39B5B','#5BB5A2','#C77DD6'];
+  const L = n => '₹' + n.toLocaleString('en-IN');
+  // name, types, role line, amount, money status, profile id, photo
+  const P = [
+    ['Adamya Ramanand',['artist'],'Mridangam · 2 programs',45000,'later','adamya'],
+    ['Akash and Subramanya',['artist'],'Bhattru for rahasyam · paid as one',0,'paid','akash'],
+    ['Archana and Samanvi',['artist'],'Vocalists · 1 program',45000,'later','archana'],
+    ['Chandana',['artist','team'],'Shivakamasundari dancer · team',11600,'back','chandana','chandana'],
+    ['Chandana Priya',['artist'],'Sita dancer · 1 program',40000,'later','chandana-priya'],
+    ['Janardhan',['artist'],'Violin · 1 program · asked for Chennai',0,'paid','janardhan'],
+    ['Nidhaga Karunad',['artist'],'Nataraja dancer · 1 program',40000,'topay','nidhaga'],
+    ['Pathangi Brothers',['artist'],'Vocalists · paid as one',20000,'topay','pathangi'],
+    ['Samarth S',['artist'],'Vyaghrapada · 1 program',15000,'topay','samarth'],
+    ['Sharath',['artist'],'Patanjali and Nattuvangam · 2 roles',0,'paid','sharath'],
+    ['Sindhuri B Y',['team'],'Team · accounts',0,'none','sindhuri','sindhuri'],
+    ['Vinay Varanasi',['artist','team'],'Storyteller · team · 3 programs',16800,'back','vinay','vinay'],
+  ];
+  const ST = {later:['Later','b-grey'],paid:['Paid up','b-pos'],back:['Pay back','b-warn'],topay:['To pay','b-neg'],none:['Nothing owed','b-grey']};
+  const TYPE = {artist:['Artist','b-info'],team:['Team','b-pos']};
+  const ini = n => n.replace(/ and /,' ').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  const tb = document.querySelector('#list tbody');
+  let tab = 'all';
+  function render() {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const rows = P.filter(x => (tab==='all' || (tab==='owed' ? x[3] > 0 : x[1].includes(tab))) && (!q || (x[0]+' '+x[2]).toLowerCase().includes(q)));
+    tb.innerHTML = rows.map(x => `<tr data-id="${x[5]||'vinay'}">
+      <td><div class="who">${x[6]||x[5] ? `<img class="av" src="photos/people/${x[6]||x[5]}.jpg" alt="${x[0]}">` : `<span class="av" style="background:${COL[P.indexOf(x) % COL.length]}">${ini(x[0])}</span>`}<div><b>${x[0]}</b><span>${x[2]}</span></div></div></td>
+      <td>${x[1].map(t => `<span class="badge ${TYPE[t][1]}" style="margin-right:6px">${TYPE[t][0]}</span>`).join('')}</td>
+      <td class="num">${x[3] ? `<b class="${x[4]==='topay'?'red':''}">${L(x[3])}</b>` : '<span class="muted">—</span>'}</td>
+      <td><span class="badge ${ST[x[4]][1]}">${ST[x[4]][0]}</span></td>
+      <td style="text-align:right"><a class="more" href="person-v6.html?id=${x[5]||'vinay'}" aria-label="Open ${x[0]}" style="text-decoration:none"><i class="ti ti-chevron-right"></i></a></td></tr>`).join('');
+    document.getElementById('empty').style.display = rows.length ? 'none' : 'block';
+    document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' person' : ' people');
+    tb.querySelectorAll('tr').forEach(r => r.onclick = () => location.href = 'person-v6.html?id=' + r.dataset.id);
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x===b)); tab = b.dataset.t; render(); });
+  document.getElementById('q').oninput = render;
+  render();
+
+  const scrim = document.getElementById('scrim');
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => scrim.classList.add('show'));
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => scrim.classList.remove('show'));
+  scrim.onclick = e => { if (e.target === scrim) scrim.classList.remove('show'); };
+  document.querySelectorAll('[data-c]').forEach(c => c.onclick = () => document.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === c)));
+  // Possible duplicate: a name within two letters of someone already here
+  const ed = (a, b) => { const d = Array.from({length:a.length+1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; };
+  const CITY = {'Janardhan':'Violin, Bengaluru'};
+  const nm = document.getElementById('nm'), dup = document.getElementById('dup');
+  nm.oninput = () => { const v = nm.value.trim(); const m = v.length > 3 && P.find(x => x[0].toLowerCase() !== v.toLowerCase() && ed(x[0].toLowerCase(), v.toLowerCase()) <= 2);
+    dup.classList.toggle('show', !!m);
+    if (m) dup.innerHTML = `<b>${m[0]}</b> is already here: ${CITY[m[0]] || m[2]}. Same person?<div class="acts"><a class="btn sm dark" href="person-v6.html?id=${m[5]||'vinay'}" style="text-decoration:none">Yes, open ${m[0]}</a><button class="btn sm" onclick="this.closest('.dup').classList.remove('show')">No, add ${v}</button></div>`; };
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('new') === '1') scrim.classList.add('show');
+  if (qs.get('dup') === '1') { scrim.classList.add('show'); nm.value = 'Janaradhan'; nm.oninput(); }
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

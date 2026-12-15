@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Productions (v6)</title>
+<meta name="claude:search" content="Shuka's Productions screen in the soft-glass theme: the show titles Shuka stages (Sundara Hanuman and Chidambara Rahasyam), how many programs each has had, surplus to date, a comparison table, and a New production form.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Productions. */
+  .tbl{padding:8px 24px 18px}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .pcell{display:flex;align-items:center;gap:14px}
+  .pcell img{width:52px;height:52px;border-radius:16px;object-fit:cover}
+  .pcell b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .pcell span{font-size:12.5px;color:var(--text-3)}
+  .table th{white-space:nowrap}
+  .sub{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.45}
+  .grn{color:var(--pos)!important}
+  .muted{color:var(--text-3)}
+  .table tbody tr[data-href]{cursor:pointer}
+  .table td{padding-top:18px;padding-bottom:18px}
+
+  /* Create production modal */
+  .scrim{position:fixed;inset:0;background:rgba(22,22,30,.38);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50}
+  .scrim.show{display:flex}
+  .modal{width:640px;max-width:calc(100vw - 40px);background:var(--card-solid);border-radius:28px;box-shadow:0 40px 90px -30px rgba(20,20,50,.5);overflow:hidden}
+  .modal .mh{display:flex;align-items:flex-start;gap:12px;padding:24px 26px 6px}
+  .modal .mh h2{font-size:22px;font-weight:700;color:var(--ink)}
+  .modal .mh p{font-size:14px;color:var(--text-2);margin-top:2px}
+  .modal .mh .x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk);font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .modal .mb{padding:18px 26px;display:flex;flex-direction:column;gap:18px}
+  .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+  .drop{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:2px dashed #D9DAE2;color:var(--text-2);font-size:14px}
+  .drop i{font-size:24px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sunk);color:var(--ink)}
+  .drop b{display:block;color:var(--ink)}
+  .modal .mf{display:flex;align-items:center;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line)}
+  .modal .mf span{flex:1;font-size:13px;color:var(--text-3)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" class="on" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Productions</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Productions</h1>
+        <p>The shows Shuka stages. Each one keeps its usual roles and costs, so every new program starts ready.</p>
+      </div>
+      <div class="acts">
+        <button class="btn dark" data-act="newProd"><i class="ti ti-plus"></i>New production</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-masks-theater"></i></span></div><small>Productions</small><div class="v"><b>2</b><span class="badge b-grey">SH · CR</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-calendar-event"></i></span></div><small>Programs</small><div class="v"><b>3</b><span class="badge b-grey">2 held in 2026 · 1 planning</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-trending-up"></i></span></div><small>Surplus so far</small><div class="v"><b>₹3,25,640</b><span class="badge b-pos">₹1,50,000 settled</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-calendar-time"></i></span></div><small>Next program</small><div class="v"><b>24 Jan</b><span class="badge b-info">SH Chennai · in 55 days</span></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><div><h2>All productions</h2><p>2 productions · open one to see its usual roles and costs</p></div></div>
+      <div class="tbl"><table class="table">
+        <thead><tr><th>Production</th><th>Programs</th><th>Next program</th><th>Usual setup</th><th class="num">Surplus so far</th><th></th></tr></thead>
+        <tbody>
+          <tr data-href="production-v6.html?p=CR"><td><div class="pcell"><img src="photos/cr.jpg" alt=""><div><b>Chidambara Rahasyam</b><span>CR · 12 usual roles</span></div></div></td>
+            <td><b>2</b> <span class="muted">· Bengaluru, Malaysia</span></td>
+            <td><span class="muted">Nothing planned yet</span></td>
+            <td>12 roles · ₹5,87,000<div class="sub">From CR Bengaluru · Chande and Sitar not used last time</div></td>
+            <td class="num"><b class="grn">+₹3,25,640</b><div class="sub">₹1,50,000 Malaysia, settled<br>+ ₹1,75,640 Bengaluru, when settled</div></td>
+            <td style="text-align:right"><a class="btn sm" href="new-program-v6.html?prod=CR" style="text-decoration:none"><i class="ti ti-plus"></i>Program</a></td></tr>
+          <tr data-href="production-v6.html?p=SH"><td><div class="pcell"><img src="photos/sh.jpg" alt=""><div><b>Sundara Hanuman</b><span>SH · 7 usual roles</span></div></div></td>
+            <td><b>1</b> <span class="muted">· Chennai, planning</span></td>
+            <td><b>Chennai</b> <span class="muted">· Sun 24 Jan 2027</span><div class="sub">Narada Gana Sabha · 4 of 7 artists</div></td>
+            <td>7 roles · ₹5,84,000<div class="sub">From the Chennai plan</div></td>
+            <td class="num"><span class="muted">None yet</span><div class="sub">₹43,360 planned for Chennai</div></td>
+            <td style="text-align:right"><a class="btn sm" href="new-program-v6.html?prod=SH" style="text-decoration:none"><i class="ti ti-plus"></i>Program</a></td></tr>
+        </tbody></table></div>
+    </section>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<!-- New production -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-labelledby="mt">
+    <div class="mh"><div><h2 id="mt">New production</h2><p>A show title you'll stage in different cities. Programs come next.</p></div><button class="x" data-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+    <div class="mb">
+      <div class="row2">
+        <div class="field"><label>Title</label><div class="input"><input id="pt" placeholder="Title of the show"></div></div>
+        <div class="field"><label>Short code <em>2–3 letters</em></label><div class="input"><input id="pcode" value="" placeholder="XX" maxlength="3" style="text-transform:uppercase;letter-spacing:.12em"></div><span class="hint">Codes: SHK-<b id="cc">XX</b>-CITY-YYMMDD-NN</span></div>
+      </div>
+      <div class="field"><label>Start the usual setup from</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="choice on" data-c><span class="radio"></span><div><b style="color:var(--ink)">Blank</b><div style="font-size:12.5px;color:var(--text-2)">Add roles later</div></div></div>
+          <div class="choice" data-c><span class="radio"></span><div><b style="color:var(--ink)">Copy SH</b><div style="font-size:12.5px;color:var(--text-2)">7 roles, 15 cost lines</div></div></div>
+          <div class="choice" data-c><span class="radio"></span><div><b style="color:var(--ink)">Copy CR</b><div style="font-size:12.5px;color:var(--text-2)">12 roles, 14 cost lines</div></div></div>
+        </div></div>
+      <div class="drop"><i class="ti ti-photo-plus"></i><div><b>Add a cover photo</b>Shown on cards and program pages · optional</div></div>
+    </div>
+    <div class="mf"><span>You can edit everything later.</span><button class="btn" data-close>Cancel</button><button class="btn dark"><i class="ti ti-check"></i>Create production</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const scrim = document.getElementById('scrim');
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => scrim.classList.add('show'));
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => scrim.classList.remove('show'));
+  scrim.onclick = e => { if (e.target === scrim) scrim.classList.remove('show'); };
+  document.querySelectorAll('[data-c]').forEach(c => c.onclick = () => document.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === c)));
+  const pc = document.getElementById('pcode');
+  pc.oninput = () => document.getElementById('cc').textContent = pc.value.toUpperCase() || 'XX';
+  document.querySelectorAll('tr[data-href]').forEach(r => r.onclick = e => { if (!e.target.closest('a')) location.href = r.dataset.href; });
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

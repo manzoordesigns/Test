@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Bills to sort (v6)</title>
+<meta name="claude:search" content="Shuka's Bills to sort screen in the minimal soft-glass theme: bill photos uploaded from phones wait in a queue; pick one to see the photo, fill in the details, pick the cost line and who paid (Shuka money or a team member, which makes a pay back line), or move a filed bill to another program.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Bills to sort. Queue on the left, the bill being sorted on the right. */
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--sunk);color:var(--ink);flex:none}
+  .strip .bd{flex:1;min-width:220px}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .tabsrow{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.05);font-size:12px;line-height:20px;text-align:center}
+  .tabs button.on .n{background:var(--ink);color:#fff}
+  .tabsrow .hint{margin-left:auto;font-size:13px;color:var(--text-3)}
+
+  .sorter{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
+
+  /* Queue */
+  .queue{padding:10px}
+  .qh{display:flex;align-items:center;gap:8px;padding:8px 10px 12px;font-size:13px;color:var(--text-2)}
+  .qh b{color:var(--ink)}
+  .qh .r{margin-left:auto}
+  .qi{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;cursor:pointer;position:relative}
+  .qi:hover{background:rgba(255,255,255,.7)}
+  .qi.on{background:var(--card-solid);box-shadow:0 0 0 1px var(--sel)}
+  .qi .cb{width:20px;height:20px;border-radius:6px;border:2px solid #CFD0D8;flex:none;display:none;place-items:center;color:#fff;font-size:13px}
+  .selecting .qi .cb{display:grid}
+  .qi .cb.on{background:var(--ink);border-color:var(--ink)}
+  .thumb{width:52px;height:64px;border-radius:10px;flex:none;background:#FBFAF6;box-shadow:0 0 0 1px var(--line),0 3px 8px -4px rgba(0,0,0,.2);padding:7px 6px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+  .thumb i{display:block;height:3px;border-radius:2px;background:#D8D6CF}
+  .thumb i.b{height:5px;background:#9C9A93;width:70%}
+  .thumb.blur{filter:blur(1.6px)}
+  .qi .bd{flex:1;min-width:0}
+  .qi b{display:block;font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qi .s{font-size:12.5px;color:var(--text-2)}
+  .qi .amt{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .qi .badge{margin-top:5px}
+  .combine{margin:6px 4px 4px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--info-t);font-size:13px;color:var(--info)}
+  .combine b{color:var(--info)}
+  .combine .btn{margin-left:auto;background:#fff;color:var(--info)}
+
+  /* Detail */
+  .detail{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:0}
+  .photo{background:var(--sunk);border-radius:var(--r-card) 0 0 0;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:640px}
+  .ptools{display:flex;gap:8px;align-self:stretch;justify-content:space-between;font-size:13px;color:var(--text-2);align-items:center}
+  .ptools .btn{background:#fff}
+  .paper{width:100%;max-width:330px;background:#FBFAF6;border-radius:6px;box-shadow:0 20px 40px -20px rgba(30,30,50,.35),0 0 0 1px rgba(0,0,0,.04);padding:26px 24px 30px;font:13px/1.5 'Courier New',monospace;color:#3E3C37;transform:rotate(-1.2deg)}
+  .paper h4{font:700 16px 'Courier New',monospace;text-align:center;letter-spacing:.04em}
+  .paper .c{text-align:center;font-size:12px;color:#6F6C64}
+  .paper hr{border:0;border-top:1px dashed #B9B5AA;margin:12px 0}
+  .paper .ln{display:flex;justify-content:space-between;gap:10px}
+  .paper .tot{font-weight:700;font-size:15px}
+  .paper mark{background:rgba(181,122,232,.22);border-radius:3px;padding:0 2px;color:inherit}
+  .read{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+  .read i{color:var(--g2)}
+
+  .form{padding:22px 24px 20px;display:flex;flex-direction:column;gap:16px}
+  .form h2{font-size:20px;font-weight:700;color:var(--ink)}
+  .form .sub{font-size:13.5px;color:var(--text-2);margin-top:2px}
+  .g2f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ai{font-size:11.5px;font-weight:600;color:var(--g2);display:inline-flex;align-items:center;gap:3px;margin-left:6px}
+  .select{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:16px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);font:500 15px 'Figtree';color:var(--ink);cursor:pointer}
+  .select i{font-size:19px;color:var(--text-3);flex:none}
+  .select .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fbar .rt{display:flex;gap:8px;margin-left:auto}
+  .select .chev{margin-left:auto}
+  .select img{width:28px;height:28px;border-radius:8px;object-fit:cover}
+  .paidby{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  .paidby .choice img{width:26px;height:26px}
+  .paidby .choice .pi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font-size:15px;color:var(--ink);flex:none}
+  .paidby .choice{align-items:center!important;gap:10px!important;padding:10px 12px!important;border-radius:16px}
+  .paidby .choice .radio{margin:0}
+  .paidby .choice b{white-space:nowrap}
+  .nopay{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-2);cursor:pointer;margin-top:10px}
+  .nopay .cb2{width:20px;height:20px;border-radius:6px;border:2px solid #CFD0D8;display:grid;place-items:center;color:#fff;font-size:13px;flex:none}
+  .nopay.on .cb2{background:var(--ink);border-color:var(--ink)}
+  .nopay.off{opacity:.45;pointer-events:none}
+  .pick{position:relative}
+  .menu{position:absolute;left:0;right:0;top:80px;z-index:5;background:var(--card-solid);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 24px 48px -20px rgba(20,20,50,.35);padding:8px;max-height:360px;overflow:auto}
+  .menu .grp{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);font-weight:600;padding:10px 10px 4px}
+  .menu .it{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--ink);cursor:pointer}
+  .menu .it:hover,.menu .it.on{background:var(--sunk)}
+  .menu .it span{font-size:12.5px;color:var(--text-3);white-space:nowrap;text-align:right}
+
+  /* Drawn sample bills */
+  .bill{width:100%;max-width:340px;position:relative;color:#2E2C28}
+  .bill .ink{font:500 19px/1.15 'Caveat','Bradley Hand',cursive;color:#2B3A8C}
+  .bill .ink2{font:500 18px/1.15 'Caveat','Bradley Hand',cursive;color:#1F2A6B}
+  .bill .big{font-size:24px;font-weight:700}.bill .sig{font-size:24px}
+  .bill mark{background:rgba(181,122,232,.25);border-radius:4px;padding:0 3px;color:inherit}
+  .bill .red{color:#C2362B;font-size:16px}
+  .bill.hand{background:#FBF7EC;padding:18px 18px 16px;border-radius:4px;transform:rotate(-1.6deg);box-shadow:0 22px 40px -18px rgba(30,30,50,.45),0 0 0 1px rgba(0,0,0,.05);font:12px/1.4 Figtree,sans-serif;color:#2B3A8C}
+  .bill.hand .top,.bill .row2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:11px;font-weight:600}
+  .bill.hand h5{font:800 19px/1.1 Figtree,sans-serif;color:#B23A2E;text-align:center;margin:8px 0 4px;letter-spacing:.01em}
+  .bill .cap{text-align:center;font-size:10.5px;color:#3F4C8F;padding-bottom:8px;border-bottom:1.5px solid #2B3A8C;margin-bottom:8px}
+  .bill.hand .ms{border-bottom:1.5px dotted #2B3A8C;padding:4px 0 2px;margin:6px 0 10px;font-size:11px}
+  .bill.hand table{width:100%;border-collapse:collapse;border:1.5px solid #2B3A8C}
+  .bill.hand th{font-size:10.5px;font-weight:600;border-bottom:1.5px solid #2B3A8C;padding:4px 6px}
+  .bill.hand td{padding:5px 8px;vertical-align:top}.bill.hand td:last-child,.bill.hand th:last-child{border-left:1.5px solid #2B3A8C;text-align:right;width:70px}
+  .bill.hand tr.t td{border-top:1.5px solid #2B3A8C;font-size:11px;font-weight:600}
+  .bill .foot{margin-top:12px;font-size:10px;font-weight:500;text-align:left}.bill .foot span:last-child{text-align:right}
+  .bill.upi{max-width:270px;background:linear-gradient(180deg,#F4F6FA,#FFFFFF 45%);border-radius:30px;padding:30px 18px 18px;box-shadow:0 0 0 7px #1D1D24,0 26px 50px -18px rgba(20,20,40,.55);text-align:center;font:12px/1.4 Figtree,sans-serif;margin:8px 0}
+  .bill.upi .notch{position:absolute;top:8px;left:50%;width:70px;height:16px;margin-left:-35px;border-radius:10px;background:#1D1D24}
+  .bill.upi .ok{width:54px;height:54px;border-radius:50%;background:#1E9E5A;color:#fff;display:grid;place-items:center;font-size:28px;margin:10px auto 8px;box-shadow:0 0 0 8px rgba(30,158,90,.14)}
+  .bill.upi .st{font-weight:600;color:#1E9E5A;font-size:13px}
+  .bill.upi .amt{font-size:32px;font-weight:700;letter-spacing:-.02em;color:#15151A;margin:4px 0}
+  .bill.upi .to{color:#5B5B66;font-size:12px}.bill.upi .to b{color:#15151A}
+  .bill.upi .box{background:#fff;border-radius:14px;box-shadow:0 0 0 1px #E8E8EE;margin:14px 0 12px;padding:4px 12px;text-align:left}
+  .bill.upi .box div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #F0F0F4;font-size:11px}.bill.upi .box div:last-child{border:0}
+  .bill.upi .box span{color:#8A8A96}.bill.upi .box b{font-weight:600;color:#25252C;text-align:right}
+  .bill.upi .share{display:flex;justify-content:center;gap:22px;color:#4B4B57;font-weight:600;font-size:11.5px}.bill.upi .share span{display:flex;gap:5px;align-items:center}
+  .bill.thermal{max-width:270px;background:#FCFCFA;padding:18px 16px 14px;font:11.5px/1.45 'Courier New',monospace;color:#3A3936;transform:rotate(1.2deg);box-shadow:0 22px 40px -18px rgba(30,30,50,.4),0 0 0 1px rgba(0,0,0,.04);
+    -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+  .bill.thermal h6{font:700 13px 'Courier New',monospace;text-align:center}
+  .bill.thermal .c{text-align:center;font-size:10.5px;color:#66645E}
+  .bill.thermal .dash{border-top:1px dashed #A9A69C;margin:8px 0}
+  .bill.thermal .ln{display:flex;justify-content:space-between;gap:8px}.bill.thermal .tt{font-weight:700;font-size:13px}
+  .bill.thermal .barcode{height:26px;margin:10px 20px 6px;background:repeating-linear-gradient(90deg,#3A3936 0 2px,#0000 2px 4px,#3A3936 4px 5px,#0000 5px 8px,#3A3936 8px 11px,#0000 11px 12px)}
+  .bill.pdf{max-width:360px;background:#fff;padding:22px 20px 18px;border-radius:3px;box-shadow:0 18px 36px -18px rgba(30,30,50,.35),0 0 0 1px #E6E6EC;font:11px/1.45 Figtree,sans-serif;color:#2A2A33}
+  .bill.pdf .tagpdf{position:absolute;top:-10px;right:-10px;background:#D9463B;color:#fff;font-weight:700;font-size:10px;border-radius:6px;padding:3px 7px;letter-spacing:.05em}
+  .bill.pdf .hd{display:flex;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:2px solid #6A3FB5}
+  .bill.pdf .hd b{display:block;font-size:13.5px;color:#4B2A8E}.bill.pdf .hd span{display:block;color:#7A7A86;font-size:10px}
+  .bill.pdf .hd .r{text-align:right}.bill.pdf .hd em{font-style:normal;font-weight:800;letter-spacing:.12em;color:#4B2A8E;font-size:12px}
+  .bill.pdf .bt{margin:10px 0}.bill.pdf .bt span{display:block;color:#7A7A86;font-size:10px}.bill.pdf .bt b{font-size:11.5px}
+  .bill.pdf table{width:100%;border-collapse:collapse;font-size:10.5px}
+  .bill.pdf th{background:#F3EFFA;color:#4B2A8E;text-align:left;padding:5px 6px;font-weight:600}.bill.pdf td{padding:6px;border-bottom:1px solid #EFEFF3}
+  .bill.pdf th:not(:first-child),.bill.pdf td:not(:first-child){text-align:right}
+  .bill.pdf .sum{display:flex;justify-content:flex-end;gap:16px;align-items:baseline;margin-top:10px}.bill.pdf .sum b{font-size:15px;color:#4B2A8E}
+  .bill.pdf .ft{margin-top:12px;color:#7A7A86;font-size:10px;border-top:1px solid #EFEFF3;padding-top:8px}
+  .bill.carbon{max-width:310px;background:#FDEEF0;padding:16px 18px 14px;border-radius:3px;transform:rotate(-.8deg);box-shadow:0 22px 40px -18px rgba(30,30,50,.4),0 0 0 1px rgba(0,0,0,.05);font:11.5px/1.4 Figtree,sans-serif;color:#7A2E3A}
+  .bill.carbon h5{font:800 16px/1.1 Figtree,sans-serif;text-align:center;color:#8E1F33;margin-bottom:4px}
+  .bill.carbon .cap{color:#8E4A56;border-color:#B5596A}
+  .bill.carbon .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid #EBC3CA;padding:4px 0}
+  .bill.carbon .kv span{font-size:11px;font-weight:600}.bill.carbon .tt{border-bottom:0;border-top:1.5px solid #B5596A;margin-top:4px}
+  .thumb.upi{background:#1D1D24;align-items:center;justify-content:center;padding:6px 8px}.thumb.upi b{width:18px;height:18px;border-radius:50%;background:#1E9E5A;color:#fff;display:grid;place-items:center;font-size:11px}.thumb.upi i{background:#555561}
+  .thumb.pdf{background:#fff;position:relative}.thumb.pdf em{position:absolute;right:-5px;top:-5px;background:#D9463B;color:#fff;font:700 8px Figtree;border-radius:4px;padding:1px 3px}
+  .thumb.hand{background:#FBF7EC}.thumb.carbon{background:#FDEEF0}
+  .ferr{display:flex;gap:8px;align-items:center;margin:0 24px 6px;padding:10px 14px;border-radius:12px;background:var(--neg-t,#FDECEC);color:var(--neg);font-size:13.5px;font-weight:500}
+  .turn{display:flex;justify-content:center;width:100%;transition:transform .25s}
+  .zoomv{position:fixed;inset:0;z-index:80;background:rgba(20,20,30,.55);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:zoom-out}
+  .zoomv .zin{transform:scale(1.7);transform-origin:center}
+  .zoomv .zx{position:fixed;top:20px;right:20px;background:#fff}
+  .paper.blank{filter:blur(2px)}
+  .paper .bar2{height:9px;border-radius:3px;background:#DDD9CE;margin:7px 0}
+  .unread{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--warn);background:var(--warn-t);border-radius:99px;padding:4px 10px;font-weight:600}
+  .filedtag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--pos);background:var(--pos-t);border-radius:99px;padding:4px 10px;font-weight:600}
+  .choice.dis{opacity:.5;pointer-events:none}
+  .paidby .choice{padding:12px 14px;align-items:center;gap:10px}
+  .paidby .choice b{font-size:14px;color:var(--ink);display:block}
+  .paidby .choice span{font-size:12px;color:var(--text-2)}
+  .effect{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:var(--sunk);font-size:13px;color:var(--text-2)}
+  .effect i{font-size:18px;color:var(--text-2)}
+  .effect b{color:var(--ink)}
+  .fbar{display:flex;align-items:center;gap:8px;padding:16px 24px 22px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .fbar .grow{flex:1}
+  .ghost{background:none!important;box-shadow:none!important;color:var(--text-2)!important}
+  .ghost.red{color:var(--neg)!important}
+
+  /* Filed table */
+  .tbl{padding:8px 24px 18px}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .moved td{background:var(--pos-t)!important}
+
+  /* Modal */
+  .scrim{position:fixed;inset:0;background:rgba(22,22,30,.38);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50}
+  .scrim.show{display:flex}
+  .modal{width:560px;max-width:calc(100vw - 32px);background:var(--card-solid);border-radius:28px;box-shadow:0 40px 90px -30px rgba(20,20,50,.5);overflow:hidden}
+  .modal .mh{display:flex;align-items:flex-start;gap:12px;padding:24px 26px 6px}
+  .modal .mh h2{font-size:22px;font-weight:700;color:var(--ink)}
+  .modal .mh p{font-size:14px;color:var(--text-2);margin-top:2px}
+  .modal .mh .x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk);font-size:18px;cursor:pointer;display:grid;place-items:center;flex:none}
+  .modal .mb{padding:18px 26px;display:flex;flex-direction:column;gap:14px}
+  .modal .mf{display:flex;align-items:center;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line)}
+  .modal .mf span{flex:1}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .opt img{width:40px;height:40px;border-radius:12px;object-fit:cover}
+  .opt b{display:block;color:var(--ink);font-size:14.5px}
+  .opt span{font-size:12.5px;color:var(--text-2)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1280px){.sorter{grid-template-columns:320px minmax(0,1fr)}.detail{grid-template-columns:minmax(0,1fr)}.photo{border-radius:var(--r-card) var(--r-card) 0 0;min-height:0}}
+  @media (max-width:1180px){.fbar .lbl{display:none}}
+  @media (max-width:900px){.tabsrow .hint{display:none}.sorter{grid-template-columns:minmax(0,1fr)}.g2f{grid-template-columns:minmax(0,1fr)}.paidby{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tbl{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" class="on" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot" id="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Bills to sort</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Bills to sort</h1>
+        <p>Photos of bills taken on phones land here. Fill in what’s missing, pick the cost line and who paid, done.</p>
+      </div>
+      <div class="acts">
+        <a class="btn" href="capture-v6.html" style="text-decoration:none"><i class="ti ti-device-mobile"></i>Add from phone</a>
+        <button class="btn dark" id="upBtn"><i class="ti ti-upload"></i>Upload bills</button><input type="file" id="upFile" accept="image/*,.pdf" multiple hidden>
+      </div>
+    </div>
+
+    <div class="tabsrow">
+      <div class="tabs" id="mode"><button class="on" data-m="sort">To sort<span class="n" id="cnt">5</span></button><button data-m="filed">Recently filed<span class="n" id="fcnt">4</span></button></div>
+      <span class="hint" id="hint"><i class="ti ti-keyboard"></i> Tip: press Enter to save and open the next bill</span>
+    </div>
+
+    <div id="view"></div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026. Bill photos are drawn placeholders.</p>
+  </div>
+</div>
+
+<!-- Move to another program -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-labelledby="mt">
+    <div class="mh"><div><h2 id="mt">Move bill to another program</h2><p id="msub"></p></div><button class="x" data-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+    <div class="mb">
+      <div class="choice opt on" data-t><span class="radio"></span><img src="photos/sh.jpg" alt=""><div><b>Sundara Hanuman · Chennai</b><span>Sun 24 Jan 2027 · Planning</span></div></div>
+      <div class="choice opt dis"><span class="radio"></span><img src="photos/cr.jpg" alt=""><div><b>Chidambara Rahasyam · Malaysia</b><span>31 Jan and 1 Feb 2026 · Fully settled, locked</span></div></div>
+      <div class="field"><label>Cost line in the new program</label><div class="select"><i class="ti ti-chart-donut"></i><span style="color:var(--text-3);font-weight:400">Choose a cost line</span><i class="ti ti-chevron-down chev"></i></div></div>
+      <div class="effect"><i class="ti ti-info-circle"></i><span>The bill, its photo and any pay back line move together. Both programs’ budgets update. Fully settled programs can’t receive or lose bills.</span></div>
+    </div>
+    <div class="mf"><span></span><button class="btn" data-close>Cancel</button><button class="btn dark" id="doMove"><i class="ti ti-arrows-right-left"></i>Move bill</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const L = n => '₹' + n.toLocaleString('en-IN');
+  // Cost lines of Chidambara Rahasyam · Bengaluru: [group, [line, budget, spent]]
+  const LINES = [
+    ['Artist fees', [['Artist fees, 10 roles','3,10,000','3,10,000']]],
+    ['Venue and generator', [['Venue, Shankaraa Foundation','60,000','60,000'],['Generator','10,000','12,000'],['Ambience and parking','5,000','4,500']]],
+    ['Lighting, sound and photos', [['Lighting artist','25,000','25,000'],['Lighting equipment rental','30,000','34,000'],['Sound engineer','20,000','20,000'],['Sound equipment rental','30,000','30,000'],['Photographer','15,000','15,000'],['Videographer','25,000','–']]],
+    ['Promotion and props', [['Promotion and poster making','20,000','18,500'],['Props (black cloth, stands)','8,000','9,200']]],
+    ['Food and the rest', [['Food and snacks','20,000','23,400'],['Security','6,000','6,000'],['Waste management','3,000','–']]],
+  ];
+  // Who can have paid. Pocket payments become a pay back line under that person's name.
+  const PAYERS = [
+    ['shuka','Shuka money','Paid by Shuka','<span class="pi"><i class="ti ti-building-bank"></i></span>'],
+    ['vinay','Vinay','Pay him back','<img class="av" src="photos/people/vinay.jpg" alt="">'],
+    ['sindhuri','Sindhuri','Pay her back','<img class="av" src="photos/people/sindhuri.jpg" alt="">'],
+    ['chandana','Chandana','Pay her back','<img class="av" src="photos/people/chandana.jpg" alt="">'],
+    ['other','Someone else','Add their name','<span class="pi"><i class="ti ti-user-plus"></i></span>'],
+  ];
+  const OWED = {vinay:'Vinay is owed ₹16,800 already', sindhuri:'Sindhuri is owed nothing now', chandana:'Chandana is owed ₹11,600 already', other:''};
+  const NAME = {vinay:'Vinay', sindhuri:'Sindhuri', chandana:'Chandana', other:'the person you name'};
+
+  // Five photos waiting. Nothing has been read from them yet, so no amounts are shown.
+  let Q = [
+    {id:1, kind:'hand', t:'Bill photo · 28 Nov', when:'Dropped by Vinay, 28 Nov', amt:null, date:'', v:'', prog:'CR · Bengaluru', line:'', paid:'', nopay:false, unread:true},
+    {id:2, kind:'upi', t:'UPI screenshot · 29 Nov', when:'Dropped by Chandana, 29 Nov', amt:null, date:'', v:'', prog:'CR · Bengaluru', line:'', paid:'', nopay:false, unread:true},
+    {id:3, kind:'thermal', t:'Bill photo · 29 Nov', when:'Dropped by Sindhuri, 29 Nov', amt:null, date:'', v:'', prog:'SH · Chennai', line:'', paid:'', nopay:false, unread:true},
+    {id:4, kind:'pdf', t:'Bill PDF · 30 Nov', when:'Uploaded by Sindhuri, 30 Nov', amt:null, date:'', v:'', prog:'SH · Chennai', line:'', paid:'', nopay:false, unread:true},
+    {id:5, kind:'carbon', t:'Bill photo · 30 Nov', when:'Dropped by Vinay, 30 Nov', amt:null, date:'', v:'', prog:'CR · Bengaluru', line:'', paid:'', nopay:false, unread:true},
+  ];
+  // A bill that has been read and filed, shown as the example of a finished bill.
+  const GEN = {id:'gen', t:'Sri Manjunatha Generators', when:'Filed for CR · Bengaluru', amt:12000, date:'3 Jan 2026', no:'0417', v:'Sri Manjunatha Generators',
+    items:[['Generator hire',10500],['Diesel and transport',1500]], prog:'CR · Bengaluru', line:'Generator', paid:'vinay', nopay:false, filed:true};
+
+  // Bill, program, cost line, bill date, who paid, amount
+  let FILED = [
+    ['Kiran Photography','CR · Bengaluru','Photographer','8 Jan','Not paid yet',15000],
+    ['Shree Lights','CR · Bengaluru','Lighting equipment rental','5 Jan','Not paid yet · late',34000],
+    ['Sri Manjunatha Generators · no. 0417','CR · Bengaluru','Generator','3 Jan','Vinay · to pay back',12000],
+    ['Show-day meals','CR · Bengaluru','Food and snacks','3 Jan','Shuka money',14000],
+  ];
+  const PIC = {'SH · Chennai':'sh','CR · Bengaluru':'cr'};
+  const PROGNAME = {'SH · Chennai':'Sundara Hanuman · Chennai','CR · Bengaluru':'Chidambara Rahasyam · Bengaluru'};
+  const q = new URLSearchParams(location.search);
+  let mode = q.get('m') || 'sort', cur = +(q.get('bill') || 1), open = q.get('pick') === '1', moved = -1, progOpen = false, err = '';
+  let showGen = q.get('b') === 'gen';
+  if (q.get('who')) Q[0].paid = q.get('who');
+  if (q.get('nopay') === '1') Q[0].nopay = true;
+  if (q.get('line')) Q[0].line = q.get('line');
+  const $ = id => document.getElementById(id);
+
+  const thumb = k => k === 'upi' ? `<span class="thumb upi"><b><i class="ti ti-check"></i></b><i style="width:70%;margin:0 auto"></i><i style="width:50%;margin:0 auto"></i></span>`
+    : k === 'pdf' ? `<span class="thumb pdf"><em>PDF</em><i class="b"></i><i></i><i style="width:80%"></i><i></i><i class="b" style="width:50%;margin-left:auto"></i></span>`
+    : `<span class="thumb ${k||''} blur"><i class="b"></i><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i><i></i><i class="b" style="width:50%;margin-left:auto"></i></span>`;
+
+  function queue() {
+    return `<section class="card queue">
+      <div class="qh"><span><b>${Q.length}</b> to sort</span></div>
+      ${Q.map(b => `<div class="qi ${b.id===cur?'on':''}" data-id="${b.id}">${thumb(b.kind)}
+        <div class="bd"><b>${b.t}</b><span class="s">${b.prog} · ${b.when}</span><div><span class="badge b-warn">Needs details</span></div></div>
+        <span class="amt"><span style="color:var(--text-3)">?</span></span></div>`).join('')}
+      ${Q.length ? `<div class="effect" style="margin:8px 4px 4px"><i class="ti ti-info-circle"></i><span>Not counted in the books until it has an amount and a cost line.</span></div>` : ''}
+    </section>`;
+  }
+
+  function linePicker(b) {
+    const menu = open ? `<div class="menu">${LINES.map(([g, ls]) => `<div class="grp">${g}</div>` + ls.map(l => `<div class="it ${l[0]===b.line?'on':''}" data-line="${l[0]}">${l[0]}<span>${l[1]} planned · ${l[2]==='–'?'nothing spent':l[2]+' spent'}</span></div>`).join('')).join('')}</div>` : '';
+    return `<div class="field pick"><label>Cost line</label><div class="select" id="linesel"><i class="ti ti-chart-donut"></i><span class="tx">${b.line||'<span style="color:var(--text-3);font-weight:400">Choose a cost line</span>'}</span><i class="ti ti-chevron-${open?'up':'down'} chev"></i></div>${menu}</div>`;
+  }
+
+  function effectText(b) {
+    const amt = b.amt ? `<b>${L(b.amt)}</b>` : 'the amount';
+    if (b.filed) return `Added <b>${L(b.amt)}</b> to Vinay’s pay back line. With the rehearsal lunch (₹4,800) he is owed ₹16,800 in all.`;
+    if (!b.paid) return 'Pick who paid. If it came from someone’s pocket, Shuka adds a pay back line under their name.';
+    if (b.paid === 'shuka') return `Counted as paid from Shuka money. Nothing to pay back.`;
+    if (b.nopay) return `Counted as a cost. No pay back: ${NAME[b.paid]} gives ${amt} to Shuka.`;
+    return `Adds ${amt} to the pay back line under ${NAME[b.paid]}’s name. ${OWED[b.paid] ? OWED[b.paid] + '.' : ''}`;
+  }
+
+  // Drawn sample bills for the five waiting photos. Pictures only: nothing is read from them yet.
+  const IN = n => n.toLocaleString('en-IN');
+  function sheet(b) {
+    if (b.kind === 'hand') return `<div class="bill hand">
+      <div class="top"><span>CASH / CREDIT BILL</span><span>Ph: 98804 21573</span></div>
+      <h5>SRI GANESHA FLOWER<br>DECORATORS</h5>
+      <div class="cap">Stage flowers · Garlands · Entrance decor<br>22, 4th Main, Basavanagudi, Bengaluru 560004</div>
+      <div class="row2"><span>No. <b class="red">0283</b></span><span>Date <em class="ink">27/11/26</em></span></div>
+      <div class="ms">M/s <em class="ink">Shuka, Shankaraa Foundation</em></div>
+      <table><tr><th>Particulars</th><th>Rs.</th></tr>
+        <tr><td><em class="ink">Stage backdrop jasmine strings</em></td><td><em class="ink">3,800</em></td></tr>
+        <tr><td><em class="ink">Garlands × 12 (artists)</em></td><td><em class="ink">1,800</em></td></tr>
+        <tr><td><em class="ink">Entrance rangoli + petals</em></td><td><em class="ink">900</em></td></tr>
+        <tr class="t"><td>TOTAL</td><td><em class="ink big">6,500</em></td></tr></table>
+      <div class="row2 foot"><span>Rupees six thousand<br>five hundred only</span><span><em class="ink sig">Ganesh</em><br>For Sri Ganesha</span></div></div>`;
+    if (b.kind === 'gen') return `<div class="bill hand">
+      <div class="top"><span>CASH / CREDIT BILL</span><span>Ph: 98450 31266</span></div>
+      <h5>SRI MANJUNATHA<br>GENERATORS</h5>
+      <div class="cap">Silent generators on hire · Lights · Shamiana<br>14, 3rd Cross, Jayanagar, Bengaluru 560041</div>
+      <div class="row2"><span>No. <b class="red">0417</b></span><span>Date <mark><em class="ink">3/1/26</em></mark></span></div>
+      <div class="ms">M/s <em class="ink">Shuka, at Shankaraa Foundation</em></div>
+      <table><tr><th>Particulars</th><th>Rs.</th></tr>
+        <tr><td><em class="ink">62.5 KVA silent gen.<br>3 Jan, 5 pm to 11 pm</em></td><td><em class="ink">10,500</em></td></tr>
+        <tr><td><em class="ink">Diesel + transport</em></td><td><em class="ink">1,500</em></td></tr>
+        <tr class="t"><td>TOTAL</td><td><mark><em class="ink big">12,000</em></mark></td></tr></table>
+      <div class="row2 foot"><span>Rupees twelve thousand only</span><span><em class="ink sig">Manju</em><br>For Sri Manjunatha</span></div></div>`;
+    if (b.kind === 'upi') return `<div class="bill upi"><div class="notch"></div>
+      <div class="ok"><i class="ti ti-check"></i></div><div class="st">Payment successful</div>
+      <div class="amt">₹3,200</div><div class="to">Paid to <b>Lakshmi Tent and Chairs</b><br>lakshmitent@okbank</div>
+      <div class="box"><div><span>Date</span><b>29 Nov 2026, 6:42 pm</b></div><div><span>From</span><b>Chandana · XXXX 4417</b></div>
+        <div><span>UPI ref.</span><b>4331 0928 7716</b></div><div><span>Note</span><b>100 chairs, rehearsal</b></div></div>
+      <div class="share"><span><i class="ti ti-share"></i>Share</span><span><i class="ti ti-download"></i>Save</span></div></div>`;
+    if (b.kind === 'thermal') return `<div class="bill thermal">
+      <h6>SRI MURUGAN TIFFIN CENTRE</h6><div class="c">12, Kutchery Road, Mylapore<br>Chennai 600004 · Ph 044 2499 3120</div>
+      <div class="dash"></div><div class="ln"><span>Bill 7712</span><span>29/11/26 1:15 PM</span></div><div class="ln"><span>Parcel</span><span>Table: -</span></div><div class="dash"></div>
+      ${[['Mini meals',18,140],['Curd rice',6,80],['Filter coffee',24,25],['Water 1L',12,20]].map(r=>`<div class="ln"><span>${r[0]} x${r[1]}</span><span>${IN(r[1]*r[2])}</span></div>`).join('')}
+      <div class="dash"></div><div class="ln tt"><span>TOTAL</span><span>Rs ${IN(18*140+6*80+24*25+12*20)}</span></div><div class="ln"><span>Paid by</span><span>Cash</span></div>
+      <div class="dash"></div><div class="c">Thank you · Visit again</div><div class="barcode"></div></div>`;
+    if (b.kind === 'pdf') return `<div class="bill pdf"><span class="tagpdf">PDF</span>
+      <div class="hd"><div><b>Meenakshi Costumes and Props</b><span>48, Usman Road, T. Nagar, Chennai 600017</span></div><div class="r"><em>INVOICE</em><span>INV-1186</span><span>30 Nov 2026</span></div></div>
+      <div class="bt"><span>Bill to</span><b>Shuka Arts Collective</b><span>Sundara Hanuman · Narada Gana Sabha</span></div>
+      <table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
+        ${[['Vanara costumes, hire',8,1200],['Hanuman crown and mace',1,3500],['Ravana costume set',1,2800],['Dry cleaning on return',1,1300]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${IN(r[2])}</td><td>${IN(r[1]*r[2])}</td></tr>`).join('')}
+      </table><div class="sum"><span>Total due</span><b>₹${IN(8*1200+3500+2800+1300)}</b></div>
+      <div class="ft">Hire for 22 to 25 Jan 2027. Return by 26 Jan.<br>Bank transfer to Meenakshi Costumes, a/c ending 0932.</div></div>`;
+    if (b.kind === 'carbon') return `<div class="bill carbon">
+      <h5>ROYAL TOURS AND TRAVELS</h5><div class="cap">Tempo traveller · Innova · Mini bus<br>9th Block, Jayanagar, Bengaluru · 97411 08862</div>
+      <div class="row2"><span>Trip sheet <b class="red">1452</b></span><span>Dt. <em class="ink2">30-11-26</em></span></div>
+      <div class="kv"><span>Party</span><em class="ink2">Shuka · Vinay</em></div><div class="kv"><span>Vehicle</span><em class="ink2">KA 05 AJ 3318 · 12 seat</em></div>
+      <div class="kv"><span>Route</span><em class="ink2">Jayanagar ⇄ Shankaraa Fdn</em></div>
+      <div class="kv"><span>Km</span><em class="ink2">64 km · 8 hrs</em></div>
+      <div class="kv"><span>Rent</span><em class="ink2">6,400</em></div><div class="kv"><span>Driver bata</span><em class="ink2">600</em></div><div class="kv"><span>Toll + parking</span><em class="ink2">800</em></div>
+      <div class="kv tt"><span>Total</span><em class="ink2 big">7,800</em></div>
+      <div class="row2 foot"><span>Received with thanks</span><span><em class="ink2 sig">R. Prakash</em></span></div></div>`;
+    return '';
+  }
+
+  function detail(b) {
+    if (!b) return `<section class="card" style="padding:60px;text-align:center"><i class="ti ti-circle-check" style="font-size:40px;color:var(--pos)"></i><h2 style="font-size:22px;color:var(--ink);margin-top:10px">All sorted</h2><p style="color:var(--text-2)">Every bill is attached to a cost line. New photos will show up here.</p></section>`;
+    const ro = b.filed;
+    const paperRaw = b.id === 'gen' ? sheet({kind:'gen'}) : b.unread && b.kind ? sheet(b) : b.unread
+      ? `<div class="paper blank"><div class="bar2" style="width:60%;margin:0 auto 10px;height:12px"></div><div class="bar2" style="width:40%;margin:0 auto"></div><hr>${[90,70,85,55,75,65].map(w=>`<div class="bar2" style="width:${w}%"></div>`).join('')}<hr><div class="bar2" style="width:45%;margin-left:auto;height:12px"></div></div>`
+      : `<div class="paper"><h4>${b.v.toUpperCase()}</h4><div class="c">Generator on hire</div><hr>
+          <div class="ln"><span>Bill no. ${b.no}</span><span><mark>3/1/26</mark></span></div><hr>
+          ${b.items.map(i => `<div class="ln"><span>${i[0]}</span><span>${i[1].toLocaleString('en-IN')}</span></div>`).join('')}
+          <hr><div class="ln tot"><span>TOTAL</span><span><mark>₹${b.amt.toLocaleString('en-IN')}</mark></span></div>
+          <div class="c" style="margin-top:14px">Thank you</div></div>`;
+    const paper = `<div class="turn" style="transform:rotate(${(b.rot||0)*90}deg)">${paperRaw}</div>`;
+    const readTag = b.unread ? '<span class="read"><i class="ti ti-eye-off" style="color:var(--warn)"></i>Not read yet. Type the details from the bill.</span>'
+      : '<span class="read"><i class="ti ti-sparkles"></i>Highlighted parts were read from the photo.</span>';
+    const tag = b.unread ? '<span class="unread"><i class="ti ti-point-filled"></i>Unread photo</span>' : '<span class="filedtag"><i class="ti ti-check"></i>Filed</span>';
+    const sub = b.unread ? 'Add the amount and cost line so it counts in the books.' : `Bill no. ${b.no} · ₹10,500 hire + ₹1,500 diesel and transport. Generator line: ₹10,000 planned, ₹12,000 spent, ₹2,000 over.`;
+    return `<section class="card detail">
+      <div class="photo">
+        <div class="ptools"><span><i class="ti ti-photo"></i> ${b.when}</span><span><button class="btn sm" aria-label="Zoom" id="zoomB"><i class="ti ti-zoom-in"></i></button> <button class="btn sm" aria-label="Rotate" id="rotB"><i class="ti ti-rotate-clockwise"></i></button></span></div>
+        ${paper}
+        ${readTag}
+      </div>
+      <div class="form">
+        <div><div style="margin-bottom:8px">${tag}</div><h2>${b.unread ? b.t.split(' · ')[0] + ' for ' + b.prog : b.t}</h2><div class="sub">${sub}</div></div>
+        <div class="g2f">
+          <div class="field"><label>Amount ${b.unread?'':'<span class="ai"><i class="ti ti-sparkles"></i>read</span>'}</label><div class="input"><i class="ti ti-currency-rupee"></i><input data-f="amt" inputmode="numeric" value="${b.amt?b.amt.toLocaleString('en-IN'):''}" placeholder="0"${ro?' readonly':''}></div></div>
+          <div class="field"><label>Bill date ${b.unread?'':'<span class="ai"><i class="ti ti-sparkles"></i>read</span>'}</label><div class="input"><i class="ti ti-calendar"></i><input data-f="date" value="${b.date}" placeholder="e.g. 29 Nov 2026"${ro?' readonly':''}></div></div>
+        </div>
+        <div class="field"><label>Shop or vendor ${b.unread?'':'<span class="ai"><i class="ti ti-sparkles"></i>read</span>'}</label><div class="input"><i class="ti ti-building-store"></i><input data-f="v" value="${b.v}" placeholder="Who was paid"${ro?' readonly':''}></div></div>
+        <div class="field pick"><label>Program</label><div class="select" ${ro?'':'id="progsel"'}><img src="photos/${PIC[b.prog]}.jpg" alt=""><span class="tx">${PROGNAME[b.prog]}</span>${ro?'':'<i class="ti ti-chevron-down chev"></i>'}</div>${progOpen && !ro ? `<div class="menu">${Object.keys(PROGNAME).map(k => `<div class="it ${k===b.prog?'on':''}" data-prog="${k}">${PROGNAME[k]}<span>${k==='SH · Chennai'?'Planning':'Settling'}</span></div>`).join('')}</div>` : ''}</div>
+        ${ro ? `<div class="field"><label>Cost line</label><div class="select"><i class="ti ti-chart-donut"></i><span class="tx">${b.line}</span></div></div>` : linePicker(b)}
+        <div class="field"><label>Who paid?</label><div class="paidby">
+          ${PAYERS.map(([k,t,s2,ic]) => `<div class="choice ${b.paid===k?'on':''}" ${ro?'':`data-p="${k}"`}><span class="radio"></span>${ic}<div><b>${t}</b><span>${s2}</span></div></div>`).join('')}
+        </div>
+        <div class="nopay ${b.nopay?'on':''} ${(!b.paid||b.paid==='shuka'||ro)?'off':''}" id="nopay"><span class="cb2">${b.nopay?'<i class="ti ti-check"></i>':''}</span>No pay back, ${b.paid&&b.paid!=='shuka'?NAME[b.paid]+' gives':'the person gives'} it to Shuka</div></div>
+        <div class="effect"><i class="ti ti-info-circle"></i><span>${effectText(b)}</span></div>
+      </div>
+      ${err && !ro ? `<div class="ferr" style="grid-column:1/-1"><i class="ti ti-alert-circle"></i>${err}</div>` : ''}
+      <div class="fbar" style="grid-column:1/-1">
+        ${ro ? `<button class="btn sm" id="closeGen"><i class="ti ti-x"></i>Close</button><span class="rt"><button class="btn" data-move="2"><i class="ti ti-arrows-right-left"></i>Move to another program</button></span>`
+          : `<button class="btn sm ghost red" id="del"><i class="ti ti-trash"></i>Delete</button>
+        <span class="rt"><button class="btn" id="skip">Skip for now</button>
+        <button class="btn dark" id="save"><i class="ti ti-check"></i>Save and next</button></span>`}
+      </div>
+    </section>`;
+  }
+
+  function filed() {
+    return `${showGen ? `<div style="margin-bottom:20px">${detail(GEN)}</div>` : ''}
+      <section class="card"><div class="card-h"><div><h2>Recently filed</h2><p>${FILED.length} bills, ${[...new Set(FILED.map(f => f[1]))].length > 1 ? 'for ' + [...new Set(FILED.map(f => f[1]))].join(' and ') : 'all for ' + PROGNAME[FILED[0][1]]}. Filed to the wrong program? Move it.</p></div></div>
+      <div class="tbl"><table class="table"><thead><tr><th>Bill</th><th>Program</th><th>Cost line</th><th>Bill date</th><th>Who paid</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+      ${FILED.map((f,i) => `<tr class="${i===moved?'moved':''}"><td><b>${f[0]}</b></td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td><td${/late/.test(f[4])?' style="color:var(--neg)"':''}>${f[4]}</td><td class="num"><b>${L(f[5])}</b></td>
+        <td style="text-align:right;white-space:nowrap">${/^Sri Manjunatha/.test(f[0])?'<button class="btn sm" id="openGen"><i class="ti ti-eye"></i>Open</button> ':''}<button class="btn sm" data-move="${i}"><i class="ti ti-arrows-right-left"></i>Move</button></td></tr>`).join('')}
+      </tbody></table></div></section>
+      <div class="effect" style="margin-top:20px;padding:16px 18px;border-radius:18px"><i class="ti ti-lock"></i><span>Bills in <b>Fully settled</b> programs, like Chidambara Rahasyam · Malaysia, are locked and don’t show here.</span></div>`;
+  }
+
+  function draw() {
+    document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    $('cnt').textContent = Q.length; $('fcnt').textContent = FILED.length; $('dot').textContent = Q.length; $('dot').style.display = Q.length ? '' : 'none';
+    $('hint').style.visibility = mode === 'sort' ? 'visible' : 'hidden';
+    $('view').innerHTML = mode === 'sort'
+      ? `<section class="card strip"><span class="si"><i class="ti ti-receipt"></i></span><div class="bd"><b>${Q.length ? `${Q.length} ${Q.length === 1 ? 'photo' : 'photos'} to sort · not counted yet` : 'Nothing to sort'}</b><span>${Q.length ? `Dropped between 28 and 30 Nov, for ${[...new Set(Q.map(x => x.prog))].join(' and ')}. Amounts and cost lines aren’t filled in yet.` : 'New bill photos will show up here.'}</span></div></section>
+         <div class="sorter">${queue()}${detail(Q.find(x => x.id === cur) || Q[0])}</div>`
+      : filed();
+    wire();
+  }
+  const toast = (m, undo) => window.SA && SA.toast ? SA.toast(m, undo) : null;
+  const curB = () => Q.find(x => x.id === cur);
+  function go(id) { cur = id; open = false; progOpen = false; err = ''; draw(); }
+  function next() { const i = Q.findIndex(x => x.id === cur); Q = Q.filter(x => x.id !== cur); go((Q[i] || Q[0] || {}).id); }
+  const WHO = b => b.paid === 'shuka' ? 'Shuka money' : b.paid === 'other' ? 'Someone else · to pay back' : NAME[b.paid] + (b.nopay ? ' · given to Shuka' : ' · to pay back');
+  function save() {
+    const b = curB(); if (!b) return;
+    const miss = [!b.amt && 'the amount', !b.line && 'a cost line', !b.paid && 'who paid'].filter(Boolean);
+    if (miss.length) { err = 'Add ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' to file this bill.'; draw(); return; }
+    const row = [b.v || b.t.split(' · ')[0], b.prog, b.line, b.date || b.t.split(' · ')[1] || '–', WHO(b), b.amt];
+    const snapQ = Q.slice(), snapCur = cur;
+    FILED.unshift(row); next();
+    toast(`Filed ${L(b.amt)} to ${b.line} · ${b.prog}`, () => { FILED.shift(); Q = snapQ; go(snapCur); });
+  }
+  function del() {
+    const b = curB(); if (!b) return; const snapQ = Q.slice(), snapCur = cur; next();
+    toast(`Deleted ${b.t}`, () => { Q = snapQ; go(snapCur); });
+  }
+  function skip() { const i = Q.findIndex(x => x.id === cur); if (Q.length < 2) return toast('This is the only bill left to sort'); const b = Q.splice(i, 1)[0]; Q.push(b); go((Q[i] || Q[0]).id); toast(`Skipped ${b.t} · moved to the end`); }
+  let upN = 100;
+  function upload(files) {
+    const n = files && files.length ? files.length : 1; const added = [];
+    for (let k = 0; k < n; k++) { const nm = files && files[k] ? files[k].name : 'bill.jpg'; const pdf = /\.pdf$/i.test(nm);
+      const it = {id: ++upN, kind: pdf ? 'pdf' : 'thermal', t: (pdf ? 'Bill PDF' : 'Bill photo') + ' · 30 Nov', when: 'Uploaded by you, just now', amt: null, date: '', v: '', prog: 'SH · Chennai', line: '', paid: '', nopay: false, unread: true, file: nm};
+      Q.push(it); added.push(it.id); }
+    mode = 'sort'; go(added[0]); toast(`${n} ${n === 1 ? 'bill' : 'bills'} added to sort`, () => { Q = Q.filter(x => !added.includes(x.id)); go((Q[0] || {}).id); });
+  }
+  function wire() {
+    document.querySelectorAll('.qi').forEach(r => r.onclick = () => { cur = +r.dataset.id; draw(); });
+    const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+    on('del', del); on('save', save); on('skip', skip);
+    on('zoomB', () => { const p = document.querySelector('.photo .turn'); if (!p) return; const z = document.createElement('div'); z.className = 'zoomv'; z.innerHTML = `<div class="zin">${p.innerHTML}</div><button class="btn sm zx" aria-label="Close"><i class="ti ti-x"></i></button>`; z.onclick = () => z.remove(); document.body.appendChild(z); });
+    on('rotB', () => { const b = curB() || (showGen ? GEN : null); if (!b) return; b.rot = ((b.rot || 0) + 1) % 4; draw(); });
+    on('progsel', () => { progOpen = !progOpen; open = false; draw(); });
+    document.querySelectorAll('[data-prog]').forEach(it => it.onclick = () => { const b = curB(); b.prog = it.dataset.prog; progOpen = false; draw(); });
+    document.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => { const b = curB(); if (!b) return; const k = inp.dataset.f;
+      b[k] = k === 'amt' ? (+inp.value.replace(/[^\d]/g, '') || null) : inp.value; if (err) { err = ''; const e = document.querySelector('.ferr'); if (e) e.remove(); } });
+    document.querySelectorAll('[data-f="amt"]').forEach(inp => inp.onblur = () => { const b = curB(); if (b && b.amt) inp.value = b.amt.toLocaleString('en-IN'); const e = document.querySelector('.effect span'); if (e && b) e.innerHTML = effectText(b); });
+    on('linesel', () => { open = !open; progOpen = false; draw(); });
+    on('openGen', () => { showGen = true; draw(); window.scrollTo(0, 0); });
+    on('closeGen', () => { showGen = false; draw(); });
+    on('nopay', () => { const b = curB(); if (!b || !b.paid || b.paid === 'shuka') return toast('Pick who paid first'); b.nopay = !b.nopay; draw(); });
+    document.querySelectorAll('[data-line]').forEach(it => it.onclick = () => { const b = Q.find(x => x.id === cur); b.line = it.dataset.line; open = false; err = ''; draw(); });
+    document.querySelectorAll('[data-p]').forEach(c => c.onclick = () => { const b = Q.find(x => x.id === cur); b.paid = c.dataset.p; if (b.paid === 'shuka') b.nopay = false; err = ''; draw(); });
+    document.querySelectorAll('[data-move]').forEach(btn => btn.onclick = () => openMove(+btn.dataset.move));
+  }
+  document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && mode === 'sort' && !document.querySelector('.sa-modal, .zoomv')) { e.preventDefault(); save(); } if (e.key === 'Escape') { const z = document.querySelector('.zoomv'); if (z) z.remove(); } });
+  $('upBtn').onclick = () => $('upFile').click();
+  $('upFile').onchange = e => { upload(e.target.files); e.target.value = ''; };
+
+  // Move modal
+  const scrim = $('scrim'); let moving = 0;
+  function openMove(i) { moving = i; const f = FILED[i]; $('msub').innerHTML = `<b style="color:var(--ink)">${f[0]}</b> · ${L(f[5])} · now in ${f[1]}`; scrim.classList.add('show'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => scrim.classList.remove('show'));
+  scrim.onclick = e => { if (e.target === scrim) scrim.classList.remove('show'); };
+  document.querySelectorAll('[data-t]').forEach(c => c.onclick = () => document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === c)));
+  $('doMove').onclick = () => { const to = (document.querySelector('[data-t].on') || {}).dataset; const old = FILED[moving][1]; FILED[moving][1] = old === 'SH · Chennai' ? 'CR · Bengaluru' : 'SH · Chennai'; moved = moving; scrim.classList.remove('show'); draw(); toast(`Moved ${FILED[moving][0]} to ${FILED[moving][1]}`); };
+
+  draw();
+  if (q.get('move') === '1') { mode = 'filed'; draw(); openMove(3); }
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

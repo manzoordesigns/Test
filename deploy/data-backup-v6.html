@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Data and backup (v6)</title>
+<meta name="claude:search" content="Shuka's Data and backup screen in the minimal soft-glass theme: when the last backup was made, what a backup holds, downloading and restoring a backup file, backup reminders, and printable reports and spreadsheet exports.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Data and backup. Minimal: KPIs, one strip, tables. */
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--warn-t);color:var(--warn);flex:none}
+  .strip .bd{flex:1;min-width:0}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-bottom:20px;align-items:start}
+  .stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .tbl{padding:4px 24px 18px;overflow-x:auto}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .ic0{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font-size:17px;color:var(--ink);flex:none}
+  .nm{display:flex;align-items:center;gap:12px}
+  .nm small{display:block;font-size:12.5px;color:var(--text-3)}
+  .pad{padding:4px 24px 20px}
+  .opt{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .opt:last-child{border-bottom:0}
+  .opt .bd{flex:1;min-width:0}
+  .opt b{display:block;font-size:14.5px;font-weight:600;color:var(--ink)}
+  .opt span{font-size:13px;color:var(--text-2)}
+  .opt .val{font-size:13.5px;color:var(--text-2);white-space:nowrap}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin:4px 24px 0;padding:26px 20px;border:1px dashed #D4D5DC;border-radius:20px;color:var(--text-2);font-size:13.5px}
+  .drop i{font-size:26px;color:var(--text-3)}
+  .drop b{color:var(--ink);font-size:15px}
+  .note{display:flex;gap:12px;padding:14px 16px;margin:16px 24px 22px;border-radius:16px;background:var(--sunk);font-size:13.5px;color:var(--text-2)}
+  .note i{font-size:19px}
+  .note b{color:var(--ink)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  .scrim{position:fixed;inset:0;background:rgba(22,22,30,.38);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50}
+  .scrim.show{display:flex}
+  .modal{width:600px;max-width:calc(100vw - 40px);background:var(--card-solid);border-radius:28px;box-shadow:0 40px 90px -30px rgba(20,20,50,.5);overflow:hidden}
+  .modal .mh{display:flex;align-items:flex-start;gap:12px;padding:24px 26px 6px}
+  .modal .mh h2{font-size:22px;font-weight:700;color:var(--ink)}
+  .modal .mh p{font-size:14px;color:var(--text-2);margin-top:2px}
+  .modal .mh .x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk);font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .modal .mb{padding:12px 26px 4px}
+  .modal .mb .table th,.modal .mb .table td{padding-left:12px;padding-right:12px}
+  .modal .warn{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--neg-t);color:var(--neg);font-size:13.5px;margin:14px 0 8px}
+  .modal .warn b{color:var(--neg)}
+  .modal .mf{display:flex;align-items:center;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line);margin-top:14px;flex-wrap:wrap}
+  .modal .mf span{flex:1;min-width:0}
+  @media (max-width:1180px){.g2{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:767px){.tbl,.pad{padding-left:16px;padding-right:16px}.strip{flex-wrap:wrap}.drop,.note{margin-left:16px;margin-right:16px}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Data and backup</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Data and backup</h1>
+        <p><b>Last backup 28 Nov 2026</b>, 2 days ago. Shuka keeps everything in this browser, so a backup file is your safe copy.</p>
+      </div>
+      <div class="acts">
+        <button class="btn" data-open="restore"><i class="ti ti-upload"></i>Restore from backup</button>
+        <button class="btn dark"><i class="ti ti-download"></i>Download backup</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-cloud-check"></i></span></div><small>Last backup</small><div class="v"><b>28 Nov</b><span class="badge b-pos">2 days ago</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-pencil"></i></span></div><small>Changed since then</small><div class="v"><b>1</b><span class="badge b-warn">not in a backup yet</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-device-laptop"></i></span></div><small>Saved in</small><div class="v"><b>This browser</b><span class="badge b-grey">only</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-photo"></i></span></div><small>Bill photos kept</small><div class="v"><b>10</b><span class="badge b-grey">in every backup</span></div></div>
+    </section>
+
+    <section class="card strip"><span class="si"><i class="ti ti-alert-triangle"></i></span>
+      <div class="bd"><b>Saved in this browser only</b><span>If this browser’s data is cleared, or you switch computers, only a backup file brings Shuka back. Download one after each session of work.</span></div>
+      <button class="btn sm dark"><i class="ti ti-download"></i>Download backup</button></section>
+
+    <div class="g2">
+      <div class="stack">
+        <section class="card">
+          <div class="card-h"><div><h2>What a backup holds</h2><p>One file with everything. Nothing is left out.</p></div></div>
+          <div class="tbl"><table class="table">
+            <thead><tr><th>Part</th><th>What’s in it</th><th class="num">Now</th></tr></thead>
+            <tbody>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-calendar-event"></i></span><b>Programs</b></div></td><td>Roles, fees, tasks, budgets, money in and costs</td><td class="num"><b>3</b></td></tr>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-masks-theater"></i></span><b>Productions</b></div></td><td>Usual roles and cost lines</td><td class="num"><b>2</b></td></tr>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-users"></i></span><b>Artists and team</b></div></td><td>Contact and payment details, last fees</td><td class="num"><b>12</b></td></tr>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-receipt"></i></span><b>Bills and their photos</b></div></td><td>Each photo stays with its cost</td><td class="num"><b>10</b></td></tr>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-currency-rupee"></i></span><b>Payments and proof</b></div></td><td>Advances, UPI screenshots, bank slips, pay backs</td><td class="num"><b>All</b></td></tr>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-building-bank"></i></span><b>Shuka fund</b></div></td><td>Every entry and the balance, ₹2,30,000</td><td class="num"><b>2</b></td></tr>
+              <tr><td><div class="nm"><span class="ic0"><i class="ti ti-settings"></i></span><b>Settings</b></div></td><td>Program codes, cities, house rules, who can sign in</td><td class="num"><b>All</b></td></tr>
+            </tbody></table></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h2>Changed since the last backup</h2><p>This would be lost if this browser were cleared today.</p></div></div>
+          <div class="tbl"><table class="table">
+            <thead><tr><th>When</th><th>Change</th><th>Program</th></tr></thead>
+            <tbody>
+              <tr><td>28 Nov<small style="display:block;font-size:12px;color:var(--text-3)">after the backup</small></td><td><div class="nm"><span class="ic0"><i class="ti ti-photo"></i></span><div><b>Bill photo added</b><small>Amount and cost line not filled in yet</small></div></div></td><td>CR · Bengaluru</td></tr>
+            </tbody></table></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card">
+          <div class="card-h"><div><h2>Restore from backup</h2><p>Bring Shuka back from a backup file.</p></div></div>
+          <label class="drop" data-open="restore"><i class="ti ti-file-upload"></i><b>Drop a backup file here</b><span>or <u>choose a file</u> from this computer</span></label>
+          <div class="note"><i class="ti ti-info-circle"></i><span>Restoring <b>replaces everything</b> in this browser with the file. Download a backup of what’s here first, so you can undo it.</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h2>Backup reminders</h2><p>So a backup doesn’t get forgotten</p></div></div>
+          <div class="pad">
+            <div class="opt"><div class="bd"><b>Remind me to back up</b><span>Shows in Notifications and on the Dashboard</span></div><span class="val">Every 7 days</span><button class="switch on" aria-label="Remind me to back up"></button></div>
+            <div class="opt"><div class="bd"><b>Ask before closing</b><span>If something changed since the last backup</span></div><button class="switch on" aria-label="Ask before closing"></button></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h2>Reports and exports</h2><p>For the team, the board or the accountant</p></div></div>
+          <div class="pad">
+            <div class="opt"><span class="ic0"><i class="ti ti-printer"></i></span><div class="bd"><b>Program report</b><span>One program’s artists, costs, money in and surplus</span></div><button class="btn sm">Print</button></div>
+            <div class="opt"><span class="ic0"><i class="ti ti-report-money"></i></span><div class="bd"><b>Money report</b><span>All programs, to receive, to pay, Shuka fund</span></div><button class="btn sm">Print</button></div>
+            <div class="opt"><span class="ic0"><i class="ti ti-table-export"></i></span><div class="bd"><b>Spreadsheet</b><span>Costs, payments and people as a file for Excel</span></div><button class="btn sm"><i class="ti ti-download"></i>Export</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<!-- Restore: check the file before replacing anything -->
+<div class="scrim" id="restore">
+  <div class="modal" role="dialog" aria-labelledby="rt">
+    <div class="mh"><div><h2 id="rt">Restore this backup?</h2><p>shuka-backup-2026-11-28 · made Sat 28 Nov 2026</p></div><button class="x" data-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+    <div class="mb">
+      <table class="table"><thead><tr><th></th><th class="num">In the file</th><th class="num">In Shuka now</th></tr></thead><tbody>
+        <tr><td><b>Programs</b></td><td class="num">3</td><td class="num">3</td></tr>
+        <tr><td><b>Artists and team</b></td><td class="num">12</td><td class="num">12</td></tr>
+        <tr><td><b>Bills and photos</b></td><td class="num">9</td><td class="num"><b>10</b></td></tr>
+        <tr><td><b>Shuka fund</b></td><td class="num">₹2,30,000</td><td class="num">₹2,30,000</td></tr>
+      </tbody></table>
+      <div class="warn"><i class="ti ti-alert-triangle"></i><span><b>1 change made after this backup will be lost:</b> the bill photo added on 28 Nov. Back up now first to keep it.</span></div>
+    </div>
+    <div class="mf"><button class="btn" data-close>Cancel</button><span></span><button class="btn"><i class="ti ti-download"></i>Back up now</button><button class="btn dark"><i class="ti ti-upload"></i>Restore</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const sc = document.getElementById('restore');
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); sc.classList.add('show'); });
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => sc.classList.remove('show'));
+  sc.onclick = e => { if (e.target === sc) sc.classList.remove('show'); };
+  document.querySelectorAll('.switch').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  if (new URLSearchParams(location.search).get('restore') === '1') sc.classList.add('show');
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

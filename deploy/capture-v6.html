@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shuka — Add a bill from your phone (v6)</title>
+<meta name="claude:search" content="Shuka's phone bill capture: snap a bill, check the photo, optionally add amount, program, cost line and who paid, then it lands in Bills to sort. ?step=1..4">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Phone-first screen. On a laptop it is shown inside a phone frame with the steps beside it, for review. */
+  body{min-height:100vh}
+  .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:64px;padding:40px 24px}
+  .side{width:340px}
+  .side a.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text-2);text-decoration:none;margin-bottom:22px}
+  .side h1{font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .side > p{font-size:15px;color:var(--text-2);margin-top:8px;line-height:1.5}
+  .steps{display:flex;flex-direction:column;gap:6px;margin-top:26px}
+  .steps button{display:flex;align-items:center;gap:14px;padding:12px 14px;border:0;border-radius:18px;background:none;text-align:left;font:inherit;cursor:pointer;color:var(--text-2)}
+  .steps button:hover{background:rgba(255,255,255,.6)}
+  .steps button.on{background:var(--card-solid);box-shadow:0 0 0 1px var(--sel);color:var(--ink)}
+  .steps .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sunk);color:var(--text-2);flex:none}
+  .steps .on .n{background:var(--grad);color:#fff}
+  .steps b{display:block;font-size:15px;font-weight:600}
+  .steps span{font-size:13px;color:var(--text-3)}
+  .side .tip{margin-top:22px;display:flex;gap:10px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.6);font-size:13.5px;color:var(--text-2);line-height:1.45}
+  .side .tip i{font-size:19px;color:var(--text-3)}
+
+  .phone{width:390px;height:820px;border-radius:52px;padding:12px;background:#16161C;box-shadow:0 50px 100px -40px rgba(20,20,50,.55);flex:none}
+  .scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--bg, #F3F3F7);display:flex;flex-direction:column}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:32px;border-radius:20px;background:#16161C;z-index:5}
+
+  /* 1 · camera */
+  .cam{flex:1;display:flex;flex-direction:column;background:#0F0F14;color:#fff}
+  .cam .tb{display:flex;align-items:center;gap:10px;padding:56px 18px 10px}
+  .cam .tb a,.cam .tb button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:19px;text-decoration:none;cursor:pointer}
+  .cam .tb b{flex:1;text-align:center;font-size:16px;font-weight:600}
+  .vf{position:relative;flex:1;margin:8px 18px;border-radius:26px;background:radial-gradient(ellipse at 50% 40%,#3A332C,#1B1815 70%);overflow:hidden;display:grid;place-items:center}
+  .vf .corner{position:absolute;width:34px;height:34px;border:3px solid #fff;opacity:.9}
+  .vf .c1{top:26px;left:26px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.vf .c2{top:26px;right:26px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+  .vf .c3{bottom:26px;left:26px;border-right:0;border-top:0;border-radius:0 0 0 12px}.vf .c4{bottom:26px;right:26px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+  .vf .chip{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.45);font-size:12.5px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .bill{width:200px;padding:18px 16px 22px;background:#FBF8F1;border-radius:4px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);transform:rotate(-4deg);color:#3B3630;font-family:'Courier New',monospace}
+  .bill .hd{height:10px;width:70%;margin:0 auto 6px;background:#3B3630;border-radius:2px;opacity:.85}
+  .bill .sub{height:6px;width:50%;margin:0 auto 14px;background:#3B3630;opacity:.35;border-radius:2px}
+  .bill .ln{display:flex;justify-content:space-between;gap:10px;margin:7px 0}
+  .bill .ln i{height:6px;border-radius:2px;background:#3B3630;opacity:.35}
+  .bill .tot{border-top:1.5px dashed #3B363055;margin-top:12px;padding-top:9px;display:flex;justify-content:space-between}
+  .bill .tot i{height:8px;border-radius:2px;background:#3B3630;opacity:.8}
+  .bill .stamp{margin:14px auto 0;width:64px;height:28px;border:2px solid #C2457A;border-radius:6px;opacity:.55;transform:rotate(-8deg)}
+  .modes{display:flex;justify-content:center;gap:22px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:14px 0 6px}
+  .modes .on{color:#F4C35A}
+  .shut{display:flex;align-items:center;justify-content:space-between;padding:8px 40px 38px}
+  .shut .sm{width:48px;height:48px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:21px;display:grid;place-items:center;cursor:pointer}
+  .shut .sm.thumb{background:linear-gradient(135deg,#6B5B4A,#3A332C);box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+  .shut .go{width:78px;height:78px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 0 4px #0F0F14,0 0 0 7px #fff;cursor:pointer}
+  .shut .go:active{transform:scale(.95)}
+  /* 2 · check */
+  .chk{flex:1;display:flex;flex-direction:column;background:#0F0F14;color:#fff}
+  .chk .shot{flex:1;margin:56px 18px 8px;border-radius:26px;background:#2A2622;display:grid;place-items:center;position:relative}
+  .chk .shot .bill{transform:rotate(0) scale(1.08)}
+  .chk .ok{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:rgba(46,160,90,.9);font-size:13px;font-weight:600;white-space:nowrap}
+  .chk .row2{display:flex;gap:12px;padding:12px 18px 38px}
+  .chk .row2 button{flex:1;height:54px;border-radius:99px;border:0;font:600 16px 'Figtree',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .chk .row2 .re{background:rgba(255,255,255,.12);color:#fff}
+  .chk .row2 .use{background:#fff;color:var(--ink)}
+  /* 3 · details / 4 · done */
+  .pg{flex:1;display:flex;flex-direction:column;overflow:auto}
+  .pg .tb{display:flex;align-items:center;gap:10px;padding:56px 18px 6px}
+  .pg .tb button,.pg .tb a{width:40px;height:40px;border-radius:50%;border:0;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);color:var(--ink);display:grid;place-items:center;font-size:19px;cursor:pointer;text-decoration:none}
+  .pg .tb b{flex:1;text-align:center;font-size:16px;font-weight:600;color:var(--ink)}
+  .pg .tb .sp{width:40px}
+  .saved{display:flex;align-items:center;gap:12px;margin:10px 18px 4px;padding:12px 14px;border-radius:18px;background:var(--pos-t);color:var(--pos);font-size:13.5px;line-height:1.4}
+  .saved img,.saved .th{width:44px;height:54px;border-radius:8px;flex:none;background:#FBF8F1;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:grid;place-items:center;color:#3B3630;font-size:20px}
+  .saved b{display:block;color:var(--ink)}
+  .frm{padding:12px 18px 10px;display:flex;flex-direction:column;gap:14px}
+  .frm .field label{font-size:14px}
+  .ai{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:16px;border:1.5px dashed var(--line);font-size:13px;color:var(--text-3)}
+  .ai i{font-size:18px}.ai b{color:var(--text-2);font-weight:600}
+  .ai .soon{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--sunk)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips button{height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);font:500 14px 'Figtree',sans-serif;color:var(--text-2);cursor:pointer}
+  .chips button.on{color:var(--ink);box-shadow:0 0 0 1px var(--sel);background:#fff;font-weight:600}
+  .selx{position:relative}
+  .selx select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 40px 0 44px;border:0;border-radius:16px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);font:500 15px 'Figtree',sans-serif;color:var(--ink)}
+  .selx i{position:absolute;top:15px;font-size:19px;color:var(--text-3);pointer-events:none}.selx i:first-child{left:15px}.selx i.ch{right:15px}
+  .bot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:12px 18px 34px;background:linear-gradient(180deg,transparent,var(--bg, #F3F3F7) 30%)}
+  .bot .btn{justify-content:center;height:54px;font-size:16px}
+  .bot .later{background:none;box-shadow:none;color:var(--text-2);height:44px}
+  .dn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;gap:8px}
+  .dn .ok{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;background:var(--grad);box-shadow:0 20px 40px -16px rgba(181,122,232,.8);margin-bottom:10px}
+  .dn h2{font-size:24px;font-weight:700;color:var(--ink)}
+  .dn p{font-size:15px;color:var(--text-2);line-height:1.5}
+  .dn .card2{width:100%;margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);text-align:left;display:flex;gap:12px;align-items:center}
+  .dn .card2 .th{width:40px;height:50px;border-radius:8px;background:#FBF8F1;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:grid;place-items:center;color:#3B3630;font-size:18px;flex:none}
+  .dn .card2 b{display:block;color:var(--ink);font-size:14.5px}.dn .card2 span{font-size:13px;color:var(--text-2)}
+  .hidden{display:none!important}
+
+  @media (max-width:900px){.side{display:none}.stage{padding:0;gap:0}}
+  @media (max-width:767px){
+    .stage{display:block;min-height:auto}
+    .phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;background:none;box-shadow:none}
+    .scr{border-radius:0}.notch{display:none}
+    .cam .tb,.pg .tb{padding-top:max(16px,env(safe-area-inset-top))}
+    .chk .shot{margin-top:16px}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <a class="back" href="bills-v6.html"><i class="ti ti-arrow-left"></i>Bills to sort</a>
+    <h1>Add a bill from your phone</h1>
+    <p>Bills are usually in hand at the venue, not at a laptop. Snap it, and it’s safe in Bills to sort. Details can wait.</p>
+    <div class="steps" id="steps">
+      <button data-step="1"><span class="n">1</span><div><b>Snap the bill</b><span>Photo, PDF or UPI screenshot</span></div></button>
+      <button data-step="2"><span class="n">2</span><div><b>Check the photo</b><span>Retake if it’s blurry</span></div></button>
+      <button data-step="3"><span class="n">3</span><div><b>Add details, or later</b><span>Saved as a draft already</span></div></button>
+      <button data-step="4"><span class="n">4</span><div><b>Saved</b><span>Waiting in Bills to sort</span></div></button>
+    </div>
+    <div class="tip"><i class="ti ti-sparkles"></i><span>Reading the amount from the photo automatically is planned for later. The screen keeps a place for it.</span></div>
+  </aside>
+
+  <div class="phone"><div class="scr" id="scr">
+    <span class="notch"></span>
+
+    <section class="cam" data-s="1">
+      <div class="tb"><a href="bills-v6.html" aria-label="Close"><i class="ti ti-x"></i></a><b>Add a bill</b><button aria-label="Flash"><i class="ti ti-bolt"></i></button></div>
+      <div class="vf"><span class="chip"><i class="ti ti-scan"></i>Fit the whole bill in the frame</span>
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="bill"><div class="hd"></div><div class="sub"></div>
+          <div class="ln"><i style="width:60%"></i><i style="width:22%"></i></div><div class="ln"><i style="width:48%"></i><i style="width:22%"></i></div><div class="ln"><i style="width:55%"></i><i style="width:18%"></i></div><div class="ln"><i style="width:40%"></i><i style="width:20%"></i></div>
+          <div class="tot"><i style="width:30%"></i><i style="width:28%"></i></div><div class="stamp"></div></div>
+      </div>
+      <div class="modes"><span class="on">Bill</span><span>UPI screenshot</span><span>PDF</span></div>
+      <div class="shut"><button class="sm thumb" aria-label="Choose from photos"></button><button class="go" data-to="2" aria-label="Take photo"></button><button class="sm" aria-label="Choose a PDF"><i class="ti ti-file-type-pdf"></i></button></div>
+    </section>
+
+    <section class="chk" data-s="2">
+      <div class="shot"><div class="bill"><div class="hd"></div><div class="sub"></div>
+          <div class="ln"><i style="width:60%"></i><i style="width:22%"></i></div><div class="ln"><i style="width:48%"></i><i style="width:22%"></i></div><div class="ln"><i style="width:55%"></i><i style="width:18%"></i></div><div class="ln"><i style="width:40%"></i><i style="width:20%"></i></div>
+          <div class="tot"><i style="width:30%"></i><i style="width:28%"></i></div><div class="stamp"></div></div>
+        <span class="ok"><i class="ti ti-circle-check"></i>Sharp and readable</span></div>
+      <div class="row2"><button class="re" data-to="1"><i class="ti ti-refresh"></i>Retake</button><button class="use" data-to="3"><i class="ti ti-check"></i>Use photo</button></div>
+    </section>
+
+    <section class="pg" data-s="3">
+      <div class="tb"><button data-to="2" aria-label="Back"><i class="ti ti-arrow-left"></i></button><b>Bill details</b><span class="sp"></span></div>
+      <div class="saved"><span class="th"><i class="ti ti-receipt"></i></span><span><b>Photo saved to Bills to sort</b>It’s safe. Add details now, or later on the laptop.</span></div>
+      <div class="frm">
+        <div class="ai"><i class="ti ti-sparkles"></i><span><b>Fill in from the photo</b></span><span class="soon">Later</span></div>
+        <div class="field"><label>Amount</label><div class="input"><i class="ti ti-currency-rupee"></i><input id="amt" inputmode="numeric" placeholder="0"></div></div>
+        <div class="field"><label>Which program?</label><div class="chips" data-chips="prog"><button class="on">CR · Bengaluru</button><button>SH · Chennai</button><button>Not sure</button></div></div>
+        <div class="field"><label>Cost line</label><div class="selx"><i class="ti ti-receipt"></i><select id="line"><option>Videographer</option><option>Lighting equipment rental</option><option>Photographer</option><option>Food and snacks</option><option>Props (black cloth, stands)</option><option>Not sure yet</option></select><i class="ti ti-chevron-down ch"></i></div></div>
+        <div class="field"><label>Who paid?</label><div class="chips" data-chips="who"><button class="on">Shuka money</button><button>I paid</button><button>Not paid yet</button></div></div>
+      </div>
+      <div class="bot"><button class="btn dark" data-to="4" data-mode="full"><i class="ti ti-check"></i>Save details</button><button class="btn later" data-to="4" data-mode="later">Add details later</button></div>
+    </section>
+
+    <section class="pg" data-s="4">
+      <div class="tb"><span class="sp"></span><b>Bill saved</b><a href="bills-v6.html" aria-label="Close"><i class="ti ti-x"></i></a></div>
+      <div class="dn"><span class="ok"><i class="ti ti-check"></i></span><h2 id="dnT">Bill saved</h2><p id="dnP"></p>
+        <div class="card2"><span class="th"><i class="ti ti-receipt"></i></span><div><b id="dnB"></b><span id="dnS"></span></div></div></div>
+      <div class="bot"><button class="btn dark" data-to="1"><i class="ti ti-camera"></i>Add another bill</button><a class="btn later" href="bills-v6.html" style="text-decoration:none">Open Bills to sort</a></div>
+    </section>
+  </div></div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let mode = 'later';
+  function go(n) {
+    document.querySelectorAll('[data-s]').forEach(s => s.classList.toggle('hidden', s.dataset.s != n));
+    document.querySelectorAll('#steps button').forEach(b => b.classList.toggle('on', b.dataset.step == n));
+    if (n == 4) {
+      const amt = +($('amt').value.replace(/[^0-9]/g, '')) || 0, prog = document.querySelector('[data-chips="prog"] .on').textContent, who = document.querySelector('[data-chips="who"] .on').textContent;
+      if (mode === 'full' && amt) {
+        $('dnT').textContent = 'Bill saved'; $('dnP').textContent = 'It’s filed and counted. Sindhuri can check it in Bills to sort.';
+        $('dnB').textContent = `₹${amt.toLocaleString('en-IN')} · ${$('line').value}`; $('dnS').textContent = `${prog} · ${who === 'I paid' ? 'you paid, a pay back is added' : who.toLowerCase()}`;
+      } else {
+        $('dnT').textContent = 'Saved as a draft'; $('dnP').textContent = mode === 'full' ? 'No amount yet, so it waits in Bills to sort until someone fills it in.' : 'It waits in Bills to sort. Fill in the details on the laptop any time.';
+        $('dnB').textContent = 'Bill photo · needs details'; $('dnS').textContent = 'In Bills to sort · 6 waiting';
+      }
+    }
+    history.replaceState(null, '', '?step=' + n);
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-to]'); if (t) { if (t.dataset.mode) mode = t.dataset.mode; go(t.dataset.to); return; }
+    const s = e.target.closest('#steps button'); if (s) { go(s.dataset.step); return; }
+    const c = e.target.closest('[data-chips] button'); if (c) c.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === c));
+  });
+  const q = +new URLSearchParams(location.search).get('step') || 1;
+  if (q === 4) { $('amt').value = '25,000'; mode = 'full'; }
+  go(q);
+}
+</script>
+</body>
+</html>

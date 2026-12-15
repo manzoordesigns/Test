@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Production workspace (v6)</title>
+<meta name="claude:search" content="Shuka's production workspace in the soft-glass theme: name and code, usual roles with usual fees, usual cost lines and budgets, and every program that stages this production, for Sundara Hanuman and Chidambara Rahasyam.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Productions › Production workspace. Shares header + tabs pattern with the Program workspace. */
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+  .strip .bd{flex:1;min-width:0}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .strip .amt{font-weight:600;color:var(--pos);font-size:16px;white-space:nowrap}
+  .strip .amt small{font-weight:400;color:var(--text-3);font-size:12.5px}
+  .rows .rw{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2);text-decoration:none}
+  .rows .rw:last-child{border-bottom:0}
+  .rows .rw i{font-size:19px;color:var(--text-3)}
+  .rows .rw span{flex:1}
+  .rows .rw b{color:var(--ink);font-weight:600}
+  .rows a.rw:hover b{text-decoration:underline}
+  .hero{display:flex;gap:20px;align-items:center;padding:16px 20px;margin-bottom:16px}
+  .hero > img{width:88px;height:88px;border-radius:18px;object-fit:cover;flex:none}
+  .hero .bd{flex:1;min-width:0}
+  .hero .tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .hero .code{font:700 13px 'Figtree';letter-spacing:.08em;color:var(--ink);background:var(--sunk);border-radius:8px;padding:4px 9px}
+  .hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:6px 0 8px;line-height:1.1}
+  .facts{display:flex;gap:22px;flex-wrap:wrap}
+  .facts > div{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-2)}
+  .facts i{font-size:17px;color:var(--text-3)}
+  .facts b{display:block;color:var(--ink);font-weight:600;font-size:14.5px}
+  .facts small{font-size:12px;color:var(--text-3)}
+  .hero .acts{display:flex;gap:10px}
+
+  .secnav{display:inline-flex;gap:2px;padding:5px;background:var(--card);border-radius:var(--r-pill);box-shadow:var(--shadow);margin-bottom:20px}
+  .secnav button{border:0;background:none;border-radius:var(--r-pill);padding:10px 18px;font:500 14px 'Figtree';color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .secnav button:hover{color:var(--ink)}
+  .secnav button.on{background:var(--ink);color:#fff}
+  .secnav .n{font-size:11.5px;font-weight:600;min-width:20px;padding:0 6px;border-radius:99px;line-height:19px;background:rgba(0,0,0,.06);text-align:center}
+  .secnav button.on .n{background:rgba(255,255,255,.18)}
+
+  .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+  .g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+  .pad{padding:6px 24px 22px}
+  .sec-h{display:flex;align-items:flex-end;gap:12px;margin:4px 0 18px}
+  .sec-h h2{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .sec-h p{font-size:14.5px;color:var(--text-2);margin-top:2px}
+  .sec-h .r{margin-left:auto;display:flex;gap:10px}
+  .sec-h{flex-wrap:wrap}.sec-h > div:first-child{min-width:0;flex:1 1 260px}
+  .tbl{padding:8px 24px 18px}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .grn{color:var(--pos)!important}.red{color:var(--neg)!important}.muted{color:var(--text-3)!important}
+
+  .share{position:relative;height:10px;border-radius:99px;background:#EFEFF4;width:220px}
+  .share i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--grad)}
+  .pcell{display:flex;align-items:center;gap:14px}
+  .pcell img{width:48px;height:48px;border-radius:14px;object-fit:cover}
+  .pcell .ph{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sunk);color:var(--text-3);font-size:20px}
+  .pcell b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .pcell span{font-size:12.5px;color:var(--text-3)}
+  .dim td{opacity:.62}.dim td:last-child{opacity:1}
+  .note{display:flex;gap:12px;padding:16px 18px;border-radius:18px;background:var(--sunk);font-size:13.5px;color:var(--text-2);margin-top:20px}
+  .note i{font-size:20px}
+  .note b{color:var(--ink)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  .sub{font-size:12px;color:var(--text-3);margin-top:3px;white-space:normal;max-width:280px}
+  .table td.num .sub{margin-left:auto}
+  .table tr.ln td{padding-top:8px;padding-bottom:8px;font-size:13.5px;color:var(--text-2)}
+  .table tr.ln td:first-child{padding-left:40px}
+  .strip .ic0{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--sunk);font-size:20px;color:var(--ink);flex:none}
+  @media (max-width:1300px){.g2,.g21{grid-template-columns:minmax(0,1fr)}.hero{flex-wrap:wrap}}
+
+  /* Cover header (same pattern as the person profile): photo cover, round tile, tabs inside the card */
+  .hero{display:block!important;padding:0!important;overflow:hidden;margin-bottom:20px!important}
+  .cover{position:relative;height:200px;overflow:hidden;background:#16161E}
+  .cover[data-cv]:not([data-cv=""])::before,.cover[data-cv]:not([data-cv=""])::after{display:none}
+  .cover[data-cv]:not([data-cv=""]){height:240px}
+  .cover .cvimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+  .cover[data-cv="sh-stage"] .cvimg{object-position:center 36%}
+  .cover .cbtn{position:absolute;z-index:1;top:16px;right:16px;background:rgba(255,255,255,.75);backdrop-filter:blur(8px)}
+  .phead{position:relative;display:flex;align-items:flex-end;gap:24px;padding:0 28px;margin-top:-56px}
+  .ptile{width:132px;height:132px;border-radius:50%;border:5px solid #fff;background:var(--card-solid);box-shadow:0 14px 34px -14px rgba(30,30,70,.45);flex:none;display:grid;place-items:center;text-align:center;line-height:1}
+  .ptile .d{font-size:44px;font-weight:700;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ptile .m{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin-top:4px}
+  .ptile.poster{border-radius:30px;overflow:hidden;background:#000}
+  .ptile.poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .ptile .w{display:block;font-size:11.5px;color:var(--text-3);margin-bottom:4px}
+  .pid{flex:1;min-width:0;padding-bottom:10px}
+  .pid h1{font-size:30px!important;font-weight:700;letter-spacing:-.025em;color:var(--ink);line-height:1.1;margin:0!important}
+  .pid p{font-size:15px;color:var(--text-2);margin-top:6px}
+  .phead .acts{display:flex;gap:10px;padding-bottom:12px;flex-wrap:wrap}
+  .pmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 28px 0 184px}
+  .pmeta .f{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;background:var(--sunk);font-size:13px;color:var(--text-2);white-space:nowrap}
+  .pmeta .f i{font-size:15px;color:var(--text-3)}
+  .pmeta .f b{display:inline;font-weight:600;color:var(--ink)}
+  .pmeta .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+  .pmeta .code{font:600 12.5px 'Figtree';letter-spacing:.06em;color:var(--text-2);background:var(--sunk);border-radius:8px;padding:6px 9px}
+  .ptabs{display:flex;gap:28px;padding:0 28px;margin-top:20px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .ptabs button{flex:none;border:0;background:none;padding:16px 2px 14px;border-bottom:2px solid transparent;font:500 14px 'Figtree';color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;border-radius:0}
+  .ptabs button:hover{color:var(--ink)}
+  .ptabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600;background:none}
+  .ptabs .n{font-size:11.5px;font-weight:600;min-width:20px;padding:0 6px;border-radius:99px;line-height:19px;background:rgba(0,0,0,.06);text-align:center}
+  .ptabs .n.warn{background:var(--warn-t);color:var(--warn)}
+  .ptabs .n.neg{background:var(--neg-t);color:var(--neg)}
+  @media (max-width:1100px){.phead{flex-wrap:wrap;gap:14px}.pid{flex-basis:100%;padding-bottom:0}.phead .acts{padding-bottom:0}.pmeta{padding-left:28px}}
+  @media (max-width:767px){.phead{margin-top:-48px;padding:0 18px;--edit-top:110px}.ptile{width:100px;height:100px}.ptile .d{font-size:34px}.pmeta{padding:14px 18px 0}.ptabs{padding:0 18px;gap:22px}.cover{height:140px}}
+  /* name starts 32px below the cover */
+  @media (min-width:1101px){.phead{align-items:flex-start}.pid{padding-top:88px;padding-bottom:0}.phead .acts{padding-top:88px;padding-bottom:0}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" class="on" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><a href="productions-v6.html" style="color:inherit;text-decoration:none">Productions</a> <i class="ti ti-chevron-right"></i><b id="crumb"></b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <section class="card hero" id="hero"></section>
+    <div id="sec"></div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<script>
+{
+  const L = n => (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN');
+  // All figures from CLIENT-DATA.md. Roles: [role, artist, fee, note]. Cost groups: [group, budget, lines or line count, note].
+  const P = {
+    CR:{name:'Chidambara Rahasyam',img:'cr',
+      roleCols:['Artist last time','Fee last time'], roleSrc:'Fees from CR Bengaluru (Sat 3 Jan 2026)',
+      roles:[['Storyteller','Vinay Varanasi',50000,'Team'],['Vocalists','Pathangi Brothers',40000,'Paid as one'],['Shivakamasundari dancer','Chandana',40000,'Team'],['Nataraja dancer','Nidhaga Karunad',40000,''],['Mridangam','Adamya Ramanand',40000,''],['Violin','Janardhan',40000,''],['Patanjali','Sharath',15000,''],['Vyaghrapada','Samarth S',15000,''],['Nattuvangam','Sharath',20000,''],['Bhattru for rahasyam','Akash, Subramanya',10000,'Paid as one'],['Chande',null,null,'Not used last time'],['Sitar',null,null,'Not used last time']],
+      costSrc:'Budget from CR Bengaluru',
+      costs:[['Artist fees',310000,'10 roles','Chande and Sitar not used'],
+        ['Venue and generator',75000,[['Venue',60000],['Generator',10000],['Ambience and parking',5000]]],
+        ['Lighting, sound and photos',145000,[['Lighting artist',25000],['Lighting equipment rental',30000],['Sound engineer',20000],['Sound equipment rental',30000],['Photographer',15000],['Videographer',25000]]],
+        ['Promotion and props',28000,[['Promotion and poster making',20000],['Props (black cloth, stands)',8000]]],
+        ['Food and the rest',29000,[['Food and snacks',20000],['Security',6000],['Waste management',3000]]]],
+      ideation:58700, misc:64570,
+      progs:[{city:'Bengaluru',code:'SHK-CR-BLR-260103-01',date:'Sat 3 Jan 2026',where:'Shankaraa Foundation · one night · ticket funded',st:'progress',in:800000,costs:567600,sur:175640,surNote:'when settled',img:'cr'},
+             {city:'Malaysia',code:'No city code',date:'31 Jan – 1 Feb 2026',where:'Two performances · grant funded',st:'settled',in:500000,costs:270000,sur:150000,surNote:'final',img:'cr'}],
+      next:null},
+    SH:{name:'Sundara Hanuman',img:'sh',
+      roleCols:['Artist for Chennai','Fee planned'], roleSrc:'Fees planned for SH Chennai (Sun 24 Jan 2027)',
+      roles:[['Storyteller','Vinay Varanasi',60000,'Last ₹50,000 in Bengaluru'],['Vocalists','Archana and Samanvi',45000,'First time'],['Sita dancer','Chandana Priya',40000,''],['Mridangam','Adamya Ramanand',45000,'Last ₹40,000 in Bengaluru'],['Violin','',40000,'Janardhan likely · last ₹40,000, asked ₹45,000'],['Angada dancer','',35000,''],['Nadaswaram','',25000,'']],
+      costSrc:'Budget from the SH Chennai plan',
+      costs:[['Artist fees',290000,'7 roles','3 roles still open'],
+        ['Venue and generator',60000,[['Venue, Narada Gana Sabha',50000],['Generator',10000]]],
+        ['Lighting, sound and photos',135000,'6 lines',''],
+        ['Promotion, props and idols',40000,'3 lines',''],
+        ['Travel, food and the rest',59000,'4 lines','']],
+      ideation:58400, misc:64240,
+      progs:[{city:'Chennai',code:'SHK-SH-MAA-270124-03',date:'Sun 24 Jan 2027',where:'Narada Gana Sabha · first staging in Chennai · ticket funded',st:'planning',in:750000,costs:584000,sur:43360,surNote:'planned',img:'sh'}],
+      next:{city:'Chennai',date:'Sun 24 Jan 2027',venue:'Narada Gana Sabha',roles:'4 of 7 artists',days:55,sur:43360}},
+  };
+  const ST = {planning:['Planning','b-grey'],progress:['In progress','b-pos'],settled:['Fully settled','b-grey']};
+  const q = new URLSearchParams(location.search);
+  const key = P[q.get('p')] ? q.get('p') : 'CR', p = P[key];
+  let cur = q.get('s') || 'overview';
+  const budget = p.costs.reduce((a,c) => a + c[1], 0);
+  const lineCount = p.costs.slice(1).reduce((a,c) => a + (Array.isArray(c[2]) ? c[2].length : parseInt(c[2])), 0);
+  const held = p.progs.filter(x => x.st !== 'planning');
+  const soFar = held.reduce((a,x) => a + x.sur, 0);
+  document.getElementById('crumb').textContent = p.name;
+  document.title = 'Shuka — ' + p.name;
+
+  const CV = {CR:'cr-stage', SH:'sh-stage'}[key] || '';
+  document.getElementById('hero').innerHTML = `<div class="cover"${CV ? ` data-cv="${CV}"` : ''}>${CV ? `<img class="cvimg" src="photos/${CV}.jpg" alt="Bharatanatyam dancer on stage">` : ''}<button class="btn sm cbtn"><i class="ti ti-photo"></i>Change cover</button></div>
+    <div class="phead"><div class="ptile poster"><img src="photos/${p.img}.jpg" alt="${p.name} poster"></div>
+      <div class="pid"><h1>${p.name}</h1><p>${p.progs.length} program${p.progs.length>1?'s':''} · ${p.progs.map(x=>x.city).join(', ')} · ${p.roles.length} usual roles</p></div>
+      <div class="acts"><button class="btn"><i class="ti ti-pencil"></i>Edit</button></div></div>
+    <div class="pmeta">${p.next ? '<span class="badge b-info">1 in planning</span>' : '<span class="badge b-grey">Nothing planned yet</span>'}<span class="sep"></span>
+      <span class="f"><i class="ti ti-trending-up"></i>${soFar ? `<b class="grn">+${L(soFar)}</b> surplus so far` : `No surplus yet · ${L(p.progs[0].sur)} planned`}</span>
+      <span class="f"><i class="ti ti-receipt"></i>Usual budget <b>${L(budget)}</b></span></div>
+    <nav class="ptabs" id="secnav"></nav>`;
+
+  const SECTIONS = [['overview','Overview','layout-dashboard'],['roles','Usual roles','users',p.roles.length],['costs','Usual cost lines','chart-donut',lineCount],['programs','Programs','calendar-event',p.progs.length]];
+  const head = (t, d, r='') => `<div class="sec-h"><div><h2>${t}</h2><p>${d}</p></div><div class="r">${r}</div></div>`;
+  const R = {};
+
+  const progTable = () => `<div class="tbl"><table class="table"><thead><tr><th>Program</th><th>Date</th><th>Status</th><th class="num">Money in</th><th class="num">Costs</th><th class="num">Surplus</th><th></th></tr></thead><tbody>
+    ${p.progs.map(x => { const done = x.st === 'settled', plan = x.st === 'planning';
+      return `<tr${done?' class="dim"':''}><td><div class="pcell"><img src="photos/${x.img}.jpg" alt=""><div><b>${key} · ${x.city}</b><span>${x.code}</span></div></div></td>
+      <td>${x.date}<div class="sub">${x.where}</div></td>
+      <td><span class="badge ${ST[x.st][1]}">${done?'<i class="ti ti-lock" style="font-size:13px"></i>':''}${ST[x.st][0]}</span></td>
+      <td class="num"><b>${L(x.in)}</b><div class="sub">${plan?'expected':done?'received':'₹2,00,000 still to come'}</div></td>
+      <td class="num"><b>${L(x.costs)}</b><div class="sub">${plan?'planned':'spent'}</div></td>
+      <td class="num"><b class="grn">+${L(x.sur)}</b><div class="sub">${x.surNote}</div></td>
+      <td style="text-align:right"><a class="more" href="program-workspace-v6.html?p=${x.city==='Chennai'?'sh-maa':x.city==='Bengaluru'?'cr-blr':'cr-malaysia'}" aria-label="Open ${key} · ${x.city}" style="text-decoration:none"><i class="ti ti-chevron-right"></i></a></td></tr>`; }).join('')}
+    </tbody></table></div>`;
+
+  R.overview = () => {
+    const n = p.next;
+    const strip = n ? `<section class="card strip"><img src="photos/${p.img}.jpg" alt="">
+      <div class="bd"><b>Next: ${key} · ${n.city} · ${n.date}</b><span>${n.venue} · ${n.roles} · in ${n.days} days</span></div>
+      <span class="amt">+${L(n.sur)} <small>planned</small></span>
+      <a class="btn sm" href="program-workspace-v6.html?p=sh-maa" style="text-decoration:none">Open program</a></section>`
+      : `<section class="card strip"><span class="ic0"><i class="ti ti-calendar-plus"></i></span>
+      <div class="bd"><b>No program planned yet</b><span>Start one from CR Bengaluru or CR Malaysia. Roles, tasks and budget come over.</span></div>
+      <a class="btn sm dark" href="new-program-v6.html?prod=${key}" style="text-decoration:none"><i class="ti ti-plus"></i>New program</a></section>`;
+    return `${strip}
+    <section class="card" style="margin-bottom:20px"><div class="card-h"><div><h2>Programs</h2><p>${p.progs.length} program${p.progs.length>1?'s':''} of ${p.name}</p></div></div>${progTable()}</section>
+    <section class="g2">
+      <div class="card"><div class="card-h"><div><h2>Name and code</h2><p>The code appears in every program code</p></div><div class="r"><button class="btn sm"><i class="ti ti-pencil"></i>Edit</button></div></div>
+        <div class="pad" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px">
+          <div class="field"><label>Title</label><div class="input"><input value="${p.name}" readonly></div></div>
+          <div class="field"><label>Short code</label><div class="input"><input value="${key}" readonly style="letter-spacing:.12em"></div></div>
+          <div class="field" style="grid-column:1/-1"><label>About <em>optional</em></label><div class="input"><input value="" placeholder="A short line about the show" readonly></div><span class="hint">Program codes look like ${p.progs[0].code.startsWith('SHK') ? p.progs[0].code : 'SHK-'+key+'-CITY-YYMMDD-NN'}. Changing the code doesn't rename past programs.</span></div>
+        </div></div>
+      <div class="card"><div class="card-h"><div><h2>Usual setup</h2><p>Copied into every new program. Changes here affect future programs only.</p></div></div>
+        <div class="pad"><div class="rows">
+          <a class="rw" href="?p=${key}&s=roles" data-go="roles"><i class="ti ti-users"></i><span>Usual roles</span><b>${p.roles.length}</b></a>
+          <a class="rw" href="?p=${key}&s=costs" data-go="costs"><i class="ti ti-chart-donut"></i><span>Cost lines, plus artist fees</span><b>${lineCount}</b></a>
+          <a class="rw" href="?p=${key}&s=costs" data-go="costs"><i class="ti ti-currency-rupee"></i><span>Usual costs per program</span><b>${L(budget)}</b></a>
+        </div>
+        <div class="note" style="margin-top:16px"><i class="ti ti-info-circle"></i><span>${p.costSrc}. Last changed by <b>Vinay Varanasi</b>. Programs already created keep their own copy.</span></div></div></div>
+    </section>`;
+  };
+
+  const feeSum = p.roles.reduce((a,r)=>a+(r[2]||0),0);
+  R.roles = () => `${head('Usual roles', `${p.roles.length} roles. ${p.roleSrc}. Each new program starts with these as suggestions.`, '<button class="btn dark"><i class="ti ti-plus"></i>Add role</button>')}
+    <section class="card"><div class="tbl"><table class="table"><thead><tr><th>Role</th><th>${p.roleCols[0]}</th><th>Note</th><th class="num">${p.roleCols[1]}</th><th></th></tr></thead><tbody>
+    ${p.roles.map(r => `<tr${r[2]===null?' class="dim"':''}><td><b>${r[0]}</b></td><td>${r[1] ? r[1] : r[1]===null ? '<span class="muted">—</span>' : '<span class="badge b-warn">Open</span>'}</td><td>${r[3] || '<span class="muted">—</span>'}</td><td class="num">${r[2]===null ? '<span class="muted">Not used last time</span>' : `<b>${L(r[2])}</b>`}</td><td style="text-align:right"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`).join('')}
+    <tr><td colspan="3"><b>Artist fees</b></td><td class="num"><b>${L(feeSum)}</b></td><td></td></tr>
+    </tbody></table></div></section>
+    <div class="note"><i class="ti ti-info-circle"></i><span>Fees here are <b>only a hint</b>. Each program agrees its own fee per artist, so changing a fee here never changes a program that already exists.</span></div>`;
+
+  R.costs = () => `${head('Usual cost lines and budget', `${lineCount} cost lines plus artist fees · ${L(budget)} per program. ${p.costSrc}.`, '<button class="btn dark"><i class="ti ti-plus"></i>Add cost line</button>')}
+    <section class="card"><div class="tbl"><table class="table"><thead><tr><th>Cost line</th><th>Share of costs</th><th>Note</th><th class="num">Budget</th><th></th></tr></thead><tbody>
+    ${p.costs.map(c => {
+      const lines = Array.isArray(c[2]) ? c[2] : null;
+      const grp = `<tr class="grp"><td><b>${c[0]}</b></td><td><div style="display:flex;align-items:center;gap:12px"><div class="share"><i style="width:${c[1]/budget*100}%"></i></div><span>${Math.round(c[1]/budget*100)}%</span></div></td><td>${lines ? lines.length+' lines' : c[2] + (c[3] ? ' · '+c[3] : '')}</td><td class="num"><b>${L(c[1])}</b></td><td style="text-align:right"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`;
+      return grp + (lines ? lines.map(l => `<tr class="ln"><td>${l[0]}</td><td></td><td></td><td class="num">${L(l[1])}</td><td></td></tr>`).join('') : '');
+    }).join('')}
+    <tr><td colspan="3"><b>All costs</b></td><td class="num"><b>${L(budget)}</b></td><td></td></tr>
+    <tr class="ln"><td colspan="3">Shuka ideation, 10% of costs · goes to the Shuka fund</td><td class="num">${L(p.ideation)}</td><td></td></tr>
+    <tr class="ln"><td colspan="3">Miscellaneous, 10% kept aside · only real bills count</td><td class="num">${L(p.misc)}</td><td></td></tr>
+    </tbody></table></div></section>
+    <div class="note"><i class="ti ti-info-circle"></i><span>The two house rules are added automatically to every program. Change them in <b>Settings</b>.</span></div>`;
+
+  R.programs = () => `${head('Programs of this production', `${p.progs.length} program${p.progs.length>1?'s':''}.`, `<a class="btn dark" href="new-program-v6.html?prod=${key}" style="text-decoration:none"><i class="ti ti-plus"></i>New program</a>`)}
+    <section class="card">${progTable()}</section>`;
+
+  const nav = document.getElementById('secnav'), sec = document.getElementById('sec');
+  function draw() {
+    nav.innerHTML = SECTIONS.map(([k,t,ic,n]) => `<button class="${k===cur?'on':''}" data-k="${k}"><i class="ti ti-${ic}" style="font-size:17px"></i>${t}${n?`<span class="n">${n}</span>`:''}</button>`).join('');
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; history.replaceState(null,'',`?p=${key}&s=${cur}`); draw(); });
+    sec.innerHTML = R[cur]();
+    sec.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); cur = a.dataset.go; history.replaceState(null,'',`?p=${key}&s=${cur}`); draw(); });
+  }
+  draw();
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

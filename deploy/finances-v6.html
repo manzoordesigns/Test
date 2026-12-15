@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Finances (v6)</title>
+<meta name="claude:search" content="Shuka's Finances screen in the minimal soft-glass theme: a cross-program view with Overview (money in, costs, Shuka ideation, surplus, and where each program's money goes), To receive and money received in 2026, To pay (artist fees, bills, pay backs, now and later, by kind or program), the Shuka fund entries, spending vs budget by cost group with house rules, and profit and loss per program.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Finances: Overview · To receive · To pay · Shuka fund · Spending vs budget · Profit and loss. */
+  .secnav{display:inline-flex;gap:2px;padding:5px;background:var(--card);border-radius:var(--r-pill);box-shadow:var(--shadow);margin-bottom:20px}
+  .secnav button{border:0;background:none;border-radius:var(--r-pill);padding:10px 18px;font:500 14px 'Figtree';color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .secnav button:hover{color:var(--ink)}
+  .secnav button.on{background:var(--ink);color:#fff}
+  .secnav .n{font-size:11.5px;font-weight:600;min-width:20px;padding:0 6px;border-radius:99px;line-height:19px;background:rgba(0,0,0,.06);text-align:center}
+  .secnav .n.neg{background:var(--neg-t);color:var(--neg)}
+  .secnav button.on .n{background:rgba(255,255,255,.18);color:#fff}
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--sunk);color:var(--ink);flex:none}
+  .strip .bd{flex:1;min-width:220px}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .strip .amt{font-size:16px;font-weight:700;white-space:nowrap}
+  .sec-h{display:flex;align-items:flex-end;gap:12px;margin:4px 0 18px;flex-wrap:wrap}
+  .sec-h h2{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .sec-h p{font-size:14.5px;color:var(--text-2);margin-top:2px}
+  .sec-h .r{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .note{display:flex;gap:12px;padding:16px 18px;border-radius:18px;background:var(--sunk);font-size:13.5px;color:var(--text-2);margin-top:20px}
+  .note i{font-size:20px}
+  .note b{color:var(--ink)}
+  .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+  .tbl{padding:4px 24px 18px}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .table td .sub{display:block;font-size:12.5px;color:var(--text-3)}
+  .table tr.tot td{font-weight:700;color:var(--ink);border-bottom:0}
+  .table tr.grp td{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;padding-top:18px;background:none!important}
+  .pos{color:var(--pos)!important}.neg{color:var(--neg)!important}.mut{color:var(--text-3)!important}
+  .seg{display:inline-flex;gap:2px;padding:4px;background:var(--sunk);border-radius:var(--r-pill)}
+  .seg button{border:0;background:none;border-radius:var(--r-pill);padding:8px 14px;font:500 13.5px 'Figtree';color:var(--text-2);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--card-solid);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .seg .n{margin-left:6px;font-size:12px;color:var(--text-3)}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;padding:0 24px 8px}
+
+  /* Where each program's money goes (stacked bars, real figures only) */
+  .legend{display:flex;gap:18px;font-size:13px;color:var(--text-2);flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .c-cost{background:#CFD2DE}.c-idea{background:#B57AE8}.c-misc{background:repeating-linear-gradient(45deg,#E6E7EE 0 4px,#D6D8E2 4px 8px)}.c-sur{background:linear-gradient(90deg,#E9709E,#F29BB9)}
+  .split{display:flex;flex-direction:column;gap:6px}
+  .sp-row{display:grid;grid-template-columns:260px minmax(0,1fr) 170px;gap:20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .sp-row:last-child{border-bottom:0}
+  .sp-l b{display:block;color:var(--ink);font-weight:600}
+  .sp-l span{font-size:12.5px;color:var(--text-3)}
+  .sp-bar{display:flex;height:18px;border-radius:99px;overflow:hidden;background:var(--sunk)}
+  .sp-bar i{display:block;height:100%}
+  .sp-bar.plan{opacity:.6}
+  .sp-v{text-align:right}
+  .sp-v > b{display:block;color:var(--ink);font-size:15px}
+  .sp-v span{font-size:12.5px;color:var(--text-2)}
+  .tw{overflow-x:auto}
+  .tw .table{min-width:560px}
+
+  /* Bars in tables */
+  .bv{width:170px;height:8px;border-radius:99px;background:var(--sunk);position:relative;overflow:visible}
+  .bv i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#E9709E,#B57AE8 55%,#7D9CF0)}
+  .bv .bud{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
+  .bv.over i{background:var(--neg)}
+
+  /* Fund */
+  .where{display:flex;flex-direction:column}
+  .where .w{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .where .w:last-child{border-bottom:0}
+  .where .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);color:var(--ink);flex:none}
+  .where .bd{flex:1}
+  .where b{display:block;color:var(--ink);font-weight:600}
+  .where span{font-size:13px;color:var(--text-2)}
+  .where .v{font-weight:700;color:var(--ink);white-space:nowrap}
+  .pad{padding:4px 24px 18px}
+
+  /* Modal */
+  .scrim{position:fixed;inset:0;background:rgba(22,22,30,.38);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50}
+  .scrim.show{display:flex}
+  .modal{width:560px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:var(--card-solid);border-radius:28px;box-shadow:0 40px 90px -30px rgba(20,20,50,.5)}
+  .modal .mh{display:flex;align-items:flex-start;gap:12px;padding:24px 26px 6px}
+  .modal .mh h2{font-size:22px;font-weight:700;color:var(--ink)}
+  .modal .mh p{font-size:14px;color:var(--text-2);margin-top:2px}
+  .modal .mh .x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk);font-size:18px;cursor:pointer;display:grid;place-items:center;flex:none}
+  .modal .mb{padding:18px 26px;display:flex;flex-direction:column;gap:14px}
+  .modal .mf{display:flex;align-items:center;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line)}
+  .modal .mf span{flex:1;font-size:12.5px;color:var(--text-3)}
+  .g2f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .select{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:16px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);font:500 15px 'Figtree';color:var(--ink)}
+  .select i{font-size:19px;color:var(--text-3)}
+  .select .chev{margin-left:auto}
+  .card-h .go{margin-left:auto}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1280px){.g2{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:1100px){.sp-row{grid-template-columns:minmax(0,1fr) auto}.sp-bar{grid-column:1 / -1;grid-row:2}}
+  @media (max-width:900px){.g2f{grid-template-columns:minmax(0,1fr)}.bv{width:110px}.tbl,.pad,.filters{padding-left:16px;padding-right:16px}.secnav{max-width:100%;overflow-x:auto}.strip{flex-wrap:wrap}.card-h{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" class="on" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Finances</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Finances</h1>
+        <p>All programs together: what’s coming in, what’s going out, and what Shuka has saved.</p>
+      </div>
+      <div class="acts">
+        <button class="btn"><i class="ti ti-download"></i>Export</button>
+        <button class="btn" data-open="pay"><i class="ti ti-arrow-up-right"></i>Record payment</button>
+        <button class="btn dark" data-open="rec"><i class="ti ti-arrow-down-left"></i>Record money in</button>
+      </div>
+    </div>
+
+    <nav class="secnav" id="secnav"></nav>
+    <div id="view"></div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<!-- Record money in / payment / fund entry -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-labelledby="mt">
+    <div class="mh"><div><h2 id="mt"></h2><p id="msub"></p></div><button class="x" data-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+    <div class="mb" id="mbody"></div>
+    <div class="mf"><span id="mnote"></span><button class="btn" data-close>Cancel</button><button class="btn dark" data-close id="mok"></button></div>
+  </div>
+</div>
+
+<script>
+{
+  const L = n => (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN');
+  const S = n => (n < 0 ? '−' : '+') + '₹' + Math.abs(n).toLocaleString('en-IN');
+  const $ = id => document.getElementById(id);
+
+  // ---- Data: CLIENT-DATA.md › Money across all programs (as on Mon 30 Nov 2026) ----
+  const BLR = 'CR · Bengaluru', MAL = 'CR · Malaysia', MAA = 'SH · Chennai';
+  const FULL = {[BLR]:'Chidambara Rahasyam · Bengaluru',[MAL]:'Chidambara Rahasyam · Malaysia',[MAA]:'Sundara Hanuman · Chennai'};
+  const REC = [ // program, source, from, amount, due, status
+    [BLR,'Ticket sales via Tikkl','Tikkl · rest of the ticket money',200000,'Was due 10 Jan','Late'],
+  ];
+  const GOT = [ // date, from, program, source, amount
+    ['28 Jan 2026','TFA, Malaysia grant',MAL,'Grant',500000],
+    ['7 Jan 2026','Tikkl · first payout',BLR,'Ticket sales via Tikkl',600000],
+  ];
+  const PAY = [ // kind, who, what, program, amount, due, now?, person id
+    ['fees','Nidhaga Karunad','Nataraja dancer · not paid',BLR,40000,'Now',true,'nidhaga'],
+    ['fees','Pathangi Brothers','Vocalists · rest after ₹20,000 advance',BLR,20000,'Now',true,'pathangi'],
+    ['fees','Samarth S','Vyaghrapada · not paid',BLR,15000,'Now',true,'samarth'],
+    ['bills','Shree Lights','Lighting equipment rental · bill of 5 Jan',BLR,34000,'Late',true],
+    ['bills','Kiran Photography','Photographer · bill of 8 Jan',BLR,15000,'Now',true],
+    ['back','Vinay Varanasi','Generator ₹12,000 + rehearsal lunch ₹4,800',BLR,16800,'Now',true,'vinay'],
+    ['back','Chandana','Props ₹9,200 + rehearsal snacks ₹2,400',BLR,11600,'Now',true,'chandana'],
+    ['fees','Adamya Ramanand','Mridangam',MAA,45000,'From 24 Jan',false,'adamya'],
+    ['fees','Archana and Samanvi','Vocalists',MAA,45000,'From 24 Jan',false,'archana'],
+    ['fees','Vinay Varanasi','Storyteller · after the ₹20,000 advance',MAA,40000,'From 24 Jan',false,'vinay'],
+    ['fees','Chandana Priya','Sita dancer',MAA,40000,'From 24 Jan',false,'chandana-priya'],
+  ]; // now 1,52,400 · later 1,70,000
+  const TYPE = {fees:['Artist fee','b-info'],bills:['Bill','b-warn'],back:['Pay back','b-grey']};
+  const FUND = [ // date, what, program, change, balance, pending?
+    ['When settled','Bengaluru surplus ₹1,75,640 + Shuka ideation ₹56,760',BLR,232400,462400,true],
+    ['1 Feb 2026','Malaysia Shuka ideation',MAL,80000,230000],
+    ['1 Feb 2026','Malaysia surplus',MAL,150000,150000],
+  ];
+  const CATS = [ // group, budget, spent, over/under on lines with a bill, note, not billed yet
+    ['Artist fees',580000,580000,0,'Bengaluru ₹3,10,000 + Malaysia ₹2,70,000',0],
+    ['Venue and generator',75000,76500,1500,'Generator ₹2,000 over',0],
+    ['Lighting, sound and photos',145000,124000,4000,'Lighting rental ₹4,000 over · videographer has no bill yet',25000],
+    ['Promotion and props',28000,27700,-300,'Props ₹1,200 over, promotion under',0],
+    ['Food and the rest',29000,29400,3400,'Food ₹3,400 over · nothing spent on waste management',3000],
+  ];
+  const PL = [ // program, name, dates, status, in, costs, ideation, surplus
+    [BLR,'Chidambara Rahasyam, Bengaluru','Sat 3 Jan 2026','In progress',800000,567600,56760,175640],
+    [MAL,'Chidambara Rahasyam, Malaysia','31 Jan and 1 Feb 2026','Fully settled',500000,270000,80000,150000],
+  ];
+  const PLAN = [MAA,'Sundara Hanuman, Chennai','Sun 24 Jan 2027','Planning',750000,584000,58400,64240,43360];
+  const STB = {'Fully settled':'b-grey','In progress':'b-pos','Planning':'b-info'};
+  const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+  const recT = sum(REC, r => r[3]), gotT = sum(GOT, r => r[4]);
+  const payNow = sum(PAY.filter(p => p[6]), p => p[4]), payLater = sum(PAY.filter(p => !p[6]), p => p[4]);
+  const kindNow = k => sum(PAY.filter(p => p[6] && p[0] === k), p => p[4]);
+
+  const SECS = [['overview','Overview','layout-grid'],['receive','To receive','arrow-down-left',REC.length,'neg'],['pay','To pay','arrow-up-right',PAY.filter(p=>p[6]).length,'neg'],['fund','Shuka fund','building-bank'],['spending','Spending vs budget','chart-donut'],['pl','Profit and loss','trending-up']];
+  const q = new URLSearchParams(location.search);
+  let sec = SECS.some(s => s[0] === q.get('s')) ? q.get('s') : 'overview', payBy = 'kind', payType = 'all', payWhen = 'all', plView = 'held';
+
+  const kpi = (icon, label, val, badge) => `<div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-${icon}"></i></span></div><small>${label}</small><div class="v"><b>${val}</b>${badge||''}</div></div>`;
+  const head = (h, p, r) => `<div class="sec-h"><div><h2>${h}</h2><p>${p}</p></div>${r?`<div class="r">${r}</div>`:''}</div>`;
+  const strip = (ic, b, d, right) => `<section class="card strip"><span class="si"><i class="ti ti-${ic}"></i></span><div class="bd"><b>${b}</b><span>${d}</span></div>${right||''}</section>`;
+  const tw = t => `<div class="tbl tw">${t}</div>`;
+
+  // Where each program's money goes: money in = costs + Shuka ideation (+ misc kept aside, planned only) + surplus.
+  function split() {
+    const rows = [...PL.map(p => [p[1], p[3], p[4], p[5], p[6], 0, p[7], false]), [PLAN[1], PLAN[3], PLAN[4], PLAN[5], PLAN[6], PLAN[7], PLAN[8], true]];
+    const max = Math.max(...rows.map(r => r[2]));
+    const seg = (v, cls, t) => v ? `<i class="${cls}" style="width:${v / max * 100}%" title="${t} ${L(v)}"></i>` : '';
+    return `<div class="split">${rows.map(r => `<div class="sp-row">
+        <div class="sp-l"><b>${r[0]}</b><span><span class="badge ${STB[r[1]]}">${r[1]}</span>${r[7] ? ' planned' : ''}</span></div>
+        <div class="sp-bar${r[7] ? ' plan' : ''}">${seg(r[3],'c-cost','Costs')}${seg(r[4],'c-idea','Shuka ideation')}${seg(r[5],'c-misc','Misc kept aside')}${seg(r[6],'c-sur','Surplus')}</div>
+        <div class="sp-v"><b>${L(r[2])}</b><span>surplus <b class="pos">${L(r[6])}</b></span></div></div>`).join('')}</div>`;
+  }
+
+  // ---- Sections ----
+  const V = {};
+  V.overview = () => `
+    <div class="kpis">
+      ${kpi('arrow-down-left','Money in, 2026',L(1300000),`<span class="badge b-neg">${L(recT)} to receive</span>`)}
+      ${kpi('receipt-2','Costs, 2026',L(837600),`<span class="badge b-neg">${L(payNow)} to pay</span>`)}
+      ${kpi('bulb','Shuka ideation',L(136760),'<span class="badge b-grey">goes to the fund</span>')}
+      ${kpi('trending-up','Surplus, 2026',L(325640),'<span class="badge b-pos">₹1,50,000 settled</span>')}
+    </div>
+    ${strip('building-bank','Shuka fund: ₹2,30,000 now','It becomes ₹4,62,400 when Chidambara Rahasyam, Bengaluru is settled.','<button class="btn sm" data-go="fund">Open fund</button>')}
+    ${strip('cash','Money held by the team','Nobody is holding Shuka money right now. Use this when someone takes cash for show-day costs.','<button class="btn sm dark" data-act="hold"><i class="ti ti-cash"></i>Give money to someone</button>')}
+    ${strip('alert-triangle','Bengaluru can’t be settled yet','Tikkl still owes ₹2,00,000 (late, was due 10 Jan) and ₹1,52,400 is still to pay.','<button class="btn sm" data-go="receive">To receive</button><button class="btn sm dark" data-go="pay">To pay</button>')}
+    <section class="card"><div class="card-h"><div><h2>Where each program’s money goes</h2><p>Money in, split into costs, Shuka ideation and surplus. Chennai is still a plan.</p></div><div class="r legend"><span><i class="c-cost"></i>Costs</span><span><i class="c-idea"></i>Shuka ideation</span><span><i class="c-misc"></i>Misc kept aside</span><span><i class="c-sur"></i>Surplus</span></div></div>
+      <div class="pad">${split()}</div></section>
+    <div class="g2" style="margin-top:20px">
+      <section class="card"><div class="card-h"><div><h2>To pay now</h2><p>${L(payNow)}, all for Chidambara Rahasyam · Bengaluru</p></div><button class="go" data-go="pay" aria-label="Open To pay"><i class="ti ti-arrow-up-right"></i></button></div>
+        ${tw(`<table class="table"><tbody>${PAY.filter(p=>p[6]).map(p=>`<tr><td><b>${p[1]}</b><span class="sub">${p[2]}</span></td><td><span class="badge ${TYPE[p[0]][1]}">${TYPE[p[0]][0]}</span></td><td class="num"><b>${L(p[4])}</b>${p[5]==='Late'?'<span class="sub neg">Late</span>':''}</td></tr>`).join('')}</tbody></table>`)}</section>
+      <section class="card"><div class="card-h"><div><h2>Money in</h2><p>${L(recT)} still to come · ${L(gotT)} received in 2026</p></div><button class="go" data-go="receive" aria-label="Open To receive"><i class="ti ti-arrow-up-right"></i></button></div>
+        ${tw(`<table class="table"><tbody>
+          ${REC.map(r=>`<tr><td><b>${r[2]}</b><span class="sub">${r[0]} · ${r[4]}</span></td><td><span class="badge b-neg">${r[5]}</span></td><td class="num"><b>${L(r[3])}</b></td></tr>`).join('')}
+          ${GOT.map(g=>`<tr><td><b>${g[1]}</b><span class="sub">${g[2]} · received ${g[0]}</span></td><td><span class="badge b-pos">Received</span></td><td class="num"><b>${L(g[4])}</b></td></tr>`).join('')}
+          </tbody></table>`)}</section>
+    </div>`;
+
+  V.receive = () => head('To receive', 'Money Shuka is still waiting for, from ticket sales, grants and sponsors.', '<button class="btn dark" data-open="rec"><i class="ti ti-arrow-down-left"></i>Record money in</button>')
+    + `<div class="kpis">${kpi('clock-dollar','To receive',L(recT),'<span class="badge b-neg">late</span>')}${kpi('circle-check','Received in 2026',L(gotT),`<span class="badge b-grey">${GOT.length} payments</span>`)}${kpi('sum','Money in, 2026',L(recT+gotT),'<span class="badge b-grey">2 programs</span>')}${kpi('calendar-event','Chennai, expected',L(750000),'<span class="badge b-grey">from the show day</span>')}</div>
+    <section class="card"><div class="card-h"><div><h2>Still to come</h2><p>${L(recT)} from 1 source</p></div></div>
+      ${tw(`<table class="table"><thead><tr><th>From</th><th>Program</th><th>Due</th><th>Status</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+      ${REC.map(r=>`<tr><td><b>${r[2]}</b><span class="sub">${r[1]}</span></td><td>${FULL[r[0]]}</td><td class="neg">${r[4]}</td><td><span class="badge b-neg">${r[5]}</span></td><td class="num"><b>${L(r[3])}</b></td><td style="text-align:right"><button class="btn sm dark" data-open="rec">Mark received</button></td></tr>`).join('')}
+      </tbody></table>`)}</section>
+    <section class="card" style="margin-top:20px"><div class="card-h"><div><h2>Received in 2026</h2><p>${L(gotT)} in ${GOT.length} payments</p></div></div>
+      ${tw(`<table class="table"><thead><tr><th>Date</th><th>From</th><th>Program</th><th>Source</th><th class="num">Amount</th></tr></thead><tbody>
+      ${GOT.map(g=>`<tr><td>${g[0]}</td><td><b>${g[1]}</b></td><td>${FULL[g[2]]}</td><td>${g[3]}</td><td class="num"><b class="pos">${L(g[4])}</b></td></tr>`).join('')}
+      <tr class="tot"><td>Total received</td><td></td><td></td><td></td><td class="num">${L(gotT)}</td></tr></tbody></table>`)}</section>
+    <div class="note"><i class="ti ti-ticket"></i><span><b>Sundara Hanuman · Chennai</b> expects ₹7,50,000 from ticket sales via Tikkl. Sales open on 20 Dec; the money counts from the show day, so nothing is listed here yet.</span></div>`;
+
+  V.pay = () => {
+    const match = p => (payType === 'all' || p[0] === payType) && (payWhen === 'all' || (payWhen === 'now') === p[6]);
+    const rows = PAY.filter(match);
+    const cnt = t => PAY.filter(p => (t === 'all' || p[0] === t) && (payWhen === 'all' || (payWhen === 'now') === p[6])).length;
+    const row = p => `<tr><td><b>${p[7] ? `<a href="person-v6.html?id=${p[7]}" style="color:inherit;text-decoration:none">${p[1]}</a>` : p[1]}</b><span class="sub">${p[2]}</span></td><td>${payBy==='kind' ? FULL[p[3]] : `<span class="badge ${TYPE[p[0]][1]}">${TYPE[p[0]][0]}</span>`}</td><td${p[5]==='Late'?' class="neg"':''}>${p[5]}</td><td class="num"><b>${L(p[4])}</b></td><td style="text-align:right">${p[6]?`<button class="btn sm dark" data-open="pay" data-i="${PAY.indexOf(p)}">${p[0]==='back'?'Pay back':'Pay'}</button>`:`<button class="btn sm" data-open="pay" data-i="${PAY.indexOf(p)}">Pay early</button>`}</td></tr>`;
+    const groups = payBy === 'kind'
+      ? [['fees','Artist fees'],['bills','Bills'],['back','Pay back']].map(([k,t]) => [t, rows.filter(p => p[0] === k)])
+      : [[FULL[BLR] + ' · due now', rows.filter(p => p[3] === BLR)], [FULL[MAA] + ' · from 24 Jan', rows.filter(p => p[3] === MAA)]];
+    const body = groups.filter(g => g[1].length).map(([t, rs]) => `<tr class="grp"><td colspan="5">${t} · ${L(sum(rs, p => p[4]))}</td></tr>` + rs.map(row).join('')).join('');
+    return head('To pay', 'Artist fees, bills and pay backs to the team, across every program.', `<div class="seg" id="paywhen"><button data-v="all" class="${payWhen==='all'?'on':''}">All</button><button data-v="now" class="${payWhen==='now'?'on':''}">Due now<span class="n">${L(payNow)}</span></button><button data-v="later" class="${payWhen==='later'?'on':''}">Later<span class="n">${L(payLater)}</span></button></div>`)
+      + `<div class="kpis">${kpi('microphone-2','Artist fees, now',L(kindNow('fees')),'<span class="badge b-neg">3 artists</span>')}${kpi('receipt','Bills, now',L(kindNow('bills')),'<span class="badge b-warn">1 late</span>')}${kpi('arrow-back-up','Pay back, now',L(kindNow('back')),'<span class="badge b-grey">Vinay, Chandana</span>')}${kpi('calendar-time','Later',L(payLater),'<span class="badge b-grey">Chennai, from 24 Jan</span>')}</div>
+      <section class="card"><div class="card-h"><div class="tabs" id="paytype">${[['all','All'],['fees','Artist fees'],['bills','Bills'],['back','Pay back']].map(([k,t])=>`<button data-v="${k}" class="${payType===k?'on':''}">${t}<span class="n" style="margin-left:6px;font-size:12px;color:var(--text-3)">${cnt(k)}</span></button>`).join('')}</div>
+        <div class="r"><div class="seg" id="payby"><button data-v="kind" class="${payBy==='kind'?'on':''}">By kind</button><button data-v="program" class="${payBy==='program'?'on':''}">By program</button></div></div></div>
+        ${tw(`<table class="table"><thead><tr><th>Who</th><th>${payBy==='kind'?'Program':'Kind'}</th><th>Due</th><th class="num">Amount</th><th></th></tr></thead><tbody>${body || '<tr><td colspan="5" class="mut">Nothing here.</td></tr>'}
+        <tr class="tot"><td>Total</td><td></td><td></td><td class="num">${L(sum(rows, p => p[4]))}</td><td></td></tr></tbody></table>`)}</section>
+      <div class="note"><i class="ti ti-info-circle"></i><span>A <b>pay back</b> is one line per person, for bills they paid from their own pocket. Any payment below an agreed fee counts as an advance.</span></div>`;
+  };
+
+  V.fund = () => head('Shuka fund', 'Shuka’s savings. Surplus and Shuka ideation go in when a program is settled.', '<button class="btn" data-open="fund"><i class="ti ti-plus"></i>Add an entry</button>')
+    + `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi('building-bank','Fund now',L(230000),'<span class="badge b-grey">from Malaysia</span>')}${kpi('circle-check','When Bengaluru settles',L(462400),'<span class="badge b-info">+₹2,32,400</span>')}${kpi('lock','Programs settled',1,'<span class="badge b-grey">Malaysia, 1 Feb</span>')}</div>
+    ${strip('hourglass','Bengaluru adds ₹2,32,400 when it settles','Surplus ₹1,75,640 + Shuka ideation ₹56,760. Settling opens once Tikkl’s ₹2,00,000 is in and ₹1,52,400 is paid.','<a class="btn sm" href="program-workspace-v6.html?s=settle" style="text-decoration:none">Open settle</a>')}
+    <section class="card"><div class="card-h"><div><h2>Fund entries</h2><p>Every change to the fund, newest first</p></div></div>
+      ${tw(`<table class="table"><thead><tr><th>Date</th><th>What happened</th><th>Program</th><th class="num">Change</th><th class="num">Balance</th></tr></thead><tbody>
+      ${FUND.map(f=>`<tr${f[5]?' style="opacity:.7"':''}><td>${f[5]?'<span class="badge b-info">When settled</span>':f[0]}</td><td><b>${f[1]}</b></td><td>${FULL[f[2]]}</td><td class="num"><b class="pos">${S(f[3])}</b></td><td class="num">${L(f[4])}${f[5]?'<span class="sub">expected</span>':''}</td></tr>`).join('')}</tbody></table>`)}</section>
+    <div class="note"><i class="ti ti-lock"></i><span>Programs add to the fund only when they’re <b>settled</b>, and their figures lock. You can also add an entry by hand, like a donation or money taken out. Entries can be negative if a program loses money.</span></div>`;
+
+  V.spending = () => {
+    const tb = sum(CATS, c => c[1]), ta = sum(CATS, c => c[2]), tover = sum(CATS, c => c[3]), nb = sum(CATS, c => c[5]);
+    return head('Spending vs budget', 'Programs held in 2026 (Bengaluru and Malaysia), by cost group. The dark mark on each bar is that group’s budget.', '')
+      + `<div class="kpis">${kpi('chart-donut','Budget',L(tb),'')}${kpi('receipt-2','Spent',L(ta),'')}${kpi('alert-triangle','Over, on lines with a bill',L(tover),'<span class="badge b-warn">4 lines</span>')}${kpi('file-off','No bill yet',L(nb),'<span class="badge b-grey">videographer, waste</span>')}</div>
+      ${strip('bulb','Lighting equipment rental is the biggest overspend: ₹4,000','Shree Lights billed ₹34,000 against ₹30,000 for Chidambara Rahasyam · Bengaluru. The bill is still to pay.','<button class="btn sm" data-go="pay">To pay</button>')}
+      <section class="card">${tw(`<table class="table"><thead><tr><th>Cost group</th><th class="num">Budget</th><th class="num">Spent</th><th class="num">Over or under</th><th>Spent vs budget</th></tr></thead><tbody>
+      ${CATS.map(([n,b,a,d,note]) => { const over = d > 0;
+        return `<tr><td><b>${n}</b><span class="sub">${note}</span></td><td class="num">${L(b)}</td><td class="num"><b>${L(a)}</b></td><td class="num">${d ? `<b class="${over?'neg':'pos'}">${over?'+':'−'}${L(Math.abs(d))}</b><span class="sub">${over?'over':'under'}</span>` : '<span class="mut">on budget</span>'}</td>
+          <td><div class="bv ${over?'over':''}"><i style="width:${a/(Math.max(a,b)*1.1)*100}%"></i><span class="bud" style="left:${b/(Math.max(a,b)*1.1)*100}%"></span></div></td></tr>`; }).join('')}
+      <tr class="tot"><td>All costs</td><td class="num">${L(tb)}</td><td class="num">${L(ta)}</td><td class="num neg">+${L(tover)}<span class="sub">over, on lines with a bill</span></td><td></td></tr>
+      <tr class="grp"><td colspan="5">House rules</td></tr>
+      <tr><td><b>Shuka ideation</b><span class="sub">10% of costs in Bengaluru; typed as ₹80,000 in Malaysia</span></td><td class="num">${L(138700)}</td><td class="num"><b>${L(136760)}</b></td><td class="num"><span class="mut">goes to the fund</span></td><td></td></tr>
+      <tr><td><b>Miscellaneous kept aside</b><span class="sub">Not touched; only real bills count</span></td><td class="num">${L(99570)}</td><td class="num"><span class="mut">—</span></td><td class="num"><span class="mut">not touched</span></td><td></td></tr>
+      </tbody></table>`)}</section>
+      <div class="note"><i class="ti ti-info-circle"></i><span>Over or under compares only cost lines that have a bill. The videographer (₹25,000) hasn’t billed yet and nothing was spent on waste management (₹3,000), so they aren’t counted as under.</span></div>`;
+  };
+
+  V.pl = () => {
+    const t = i => sum(PL, p => p[i]);
+    const held = `<section class="card"><div class="card-h"><div><h2>Held in 2026</h2><p>Money in − costs − Shuka ideation = surplus</p></div></div>${tw(`<table class="table"><thead><tr><th>Program</th><th>Status</th><th class="num">Money in</th><th class="num">Costs</th><th class="num">Shuka ideation</th><th class="num">Surplus</th></tr></thead><tbody>
+      ${PL.map(p => `<tr><td><b>${p[1]}</b><span class="sub">${p[2]}</span></td><td><span class="badge ${STB[p[3]]}">${p[3]==='Fully settled'?'<i class="ti ti-lock" style="font-size:12px"></i>':''}${p[3]}</span></td><td class="num">${L(p[4])}</td><td class="num">${L(p[5])}</td><td class="num">${L(p[6])}</td><td class="num"><b class="pos">${S(p[7])}</b><span class="sub">${p[3]==='Fully settled'?'final':'when settled'}</span></td></tr>`).join('')}
+      <tr class="tot"><td>Total, 2026</td><td></td><td class="num">${L(t(4))}</td><td class="num">${L(t(5))}</td><td class="num">${L(t(6))}</td><td class="num pos">${S(t(7))}</td></tr></tbody></table>`)}</section>`;
+    const plan = `<section class="card"><div class="card-h"><div><h2>Planned</h2><p>Shown apart until the show is held. Misc kept aside is counted in the plan.</p></div></div>${tw(`<table class="table"><thead><tr><th>Program</th><th>Status</th><th class="num">Money in</th><th class="num">Costs</th><th class="num">Shuka ideation</th><th class="num">Misc kept aside</th><th class="num">Surplus</th></tr></thead><tbody>
+      <tr><td><b>${PLAN[1]}</b><span class="sub">${PLAN[2]}</span></td><td><span class="badge ${STB[PLAN[3]]}">${PLAN[3]}</span></td><td class="num">${L(PLAN[4])}</td><td class="num">${L(PLAN[5])}</td><td class="num">${L(PLAN[6])}</td><td class="num">${L(PLAN[7])}</td><td class="num"><b class="pos">${S(PLAN[8])}</b><span class="sub">planned</span></td></tr>
+      </tbody></table>`)}</section>`;
+    return head('Profit and loss', 'Each program’s money in, costs, Shuka ideation and surplus.', `<div class="seg" id="plv"><button data-v="held" class="${plView==='held'?'on':''}">Held in 2026</button><button data-v="plan" class="${plView==='plan'?'on':''}">Planned</button><button data-v="all" class="${plView==='all'?'on':''}">Both</button></div>`)
+      + `<div class="kpis">${kpi('trending-up','Surplus, 2026',L(325640),'<span class="badge b-grey">2 programs</span>')}${kpi('lock','Settled',L(150000),'<span class="badge b-grey">Malaysia</span>')}${kpi('hourglass','When Bengaluru settles',L(175640),'<span class="badge b-pos">in progress</span>')}${kpi('calendar-event','Chennai, planned',L(43360),'<span class="badge b-info">planning</span>')}</div>
+      ${plView !== 'plan' ? held : ''}${plView === 'all' ? '<div style="height:20px"></div>' : ''}${plView !== 'held' ? plan : ''}
+      <div class="note"><i class="ti ti-info-circle"></i><span>Bengaluru’s surplus counts Tikkl’s ₹2,00,000 still to come and the ₹1,52,400 still to pay. It was planned at ₹89,730.</span></div>`;
+  };
+
+  function draw() {
+    $('secnav').innerHTML = SECS.map(([k,t,i,n,c]) => `<button data-s="${k}" class="${k===sec?'on':''}"><i class="ti ti-${i}"></i>${t}${n?`<span class="n ${c||''}">${n}</span>`:''}</button>`).join('');
+    $('view').innerHTML = V[sec]();
+    const go = k => { sec = k; history.replaceState(null, '', '?s=' + k); draw(); scrollTo(0,0); };
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => go(b.dataset.s));
+    document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+    const seg = (id, fn) => { const el = $(id); if (el) el.querySelectorAll('button').forEach(b => b.onclick = () => { fn(b.dataset.v); draw(); }); };
+    seg('payby', v => payBy = v); seg('paywhen', v => payWhen = v); seg('paytype', v => payType = v); seg('plv', v => plView = v);
+    document.querySelectorAll('#view [data-open]').forEach(b => b.onclick = () => openM(b.dataset.open, b.dataset.i));
+  }
+
+  // ---- Modals ----
+  const field = (l, v, i, ph) => `<div class="field"><label>${l}</label><div class="input"><i class="ti ti-${i}"></i><input value="${v}" placeholder="${ph||''}"></div></div>`;
+  const sel = (l, v, i) => `<div class="field"><label>${l}</label><div class="select"><i class="ti ti-${i}"></i>${v}<i class="ti ti-chevron-down chev"></i></div></div>`;
+  const amt = n => n.toLocaleString('en-IN');
+  const M2 = {
+    rec: () => ['Record money in','Money that came in. It reduces To receive for that program.','<i class="ti ti-check"></i>Save','Attach the bank screenshot if you have one.',
+      sel('Program',FULL[BLR],'calendar-event')+`<div class="g2f">${sel('Source','Ticket sales via Tikkl','ticket')}${field('Amount',amt(200000),'currency-rupee')}</div><div class="g2f">${field('Received on','30 Nov 2026','calendar')}${sel('Proof','Bank slip','paperclip')}</div>`+field('Note','Rest of the ticket money','note','Optional')],
+    pay: i => { const p = PAY[i === undefined ? 0 : +i];
+      return [p[0]==='back'?'Record pay back':'Record payment','Money that went out. It reduces To pay for that program.','<i class="ti ti-check"></i>Save payment','Payment details are visible to Admins only.',
+      sel('Pay to',`${p[1]} · ${TYPE[p[0]][0].toLowerCase()}`,'user')+sel('Program',FULL[p[3]],'calendar-event')+`<div class="g2f">${field('Amount',amt(p[4]),'currency-rupee')}${field('Paid on','30 Nov 2026','calendar')}</div><div class="g2f">${sel('Paid from','Shuka money','building-bank')}${sel('Proof','UPI screenshot','paperclip')}</div>`+field('Note','','note','Optional')
+      +(p[0]==='fees'?'<span class="hint" style="font-size:12.5px;color:var(--text-3)">Paying less than the agreed fee counts as an advance. The rest stays in To pay.</span>':'')]; },
+    fund: () => ['Add a fund entry','For money that isn’t part of a program, like a donation or money taken out.','<i class="ti ti-check"></i>Save','Admins only. Kept in the fund history.',
+      `<div class="g2f">${sel('Type','Add to the fund','plus')}${field('Amount','','currency-rupee','0')}</div>`+field('Reason','','note','e.g. A donation')+'<span class="hint" style="font-size:12.5px;color:var(--text-3)">Use a minus amount to take money out.</span>'],
+  };
+  function openM(k, i) { if (!M2[k]) return; const m = M2[k](i); $('mt').textContent = m[0]; $('msub').textContent = m[1]; $('mok').innerHTML = m[2]; $('mnote').textContent = m[3]; $('mbody').innerHTML = m[4]; $('scrim').classList.add('show'); }
+  document.querySelectorAll('.head [data-open]').forEach(b => b.onclick = () => openM(b.dataset.open));
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $('scrim').classList.remove('show'));
+  $('scrim').onclick = e => { if (e.target === $('scrim')) $('scrim').classList.remove('show'); };
+
+  draw();
+  if (q.get('m')) openM(q.get('m'), q.get('i') || undefined);
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

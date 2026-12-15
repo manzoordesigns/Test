@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Dashboard (v6)</title>
+<meta name="claude:search" content="A soft, frosted-glass style home screen for Shuka, a performing-arts collective's program and money manager. Icon rail, pill top bar, four money cards with gradient trend lines, a money in and out chart for the financial year, a dark card of where the money went, needs-attention and this-week lists, and a table of upcoming programs with photos.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page-only layout. All colours and components come from shuka-ui.css. */
+  .mid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;margin-bottom:20px}
+  .chart-wrap{position:relative;height:395px;margin:12px 24px 18px 24px}
+  .chart-wrap svg{display:block;width:100%;height:100%;overflow:visible}
+  .axis{font-size:13px;fill:var(--text-2)}
+  .tip{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;white-space:nowrap;pointer-events:none}
+  .tip::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:var(--ink);border-radius:2px}
+  .tip small{color:#B5B5BF;margin-right:6px}
+  .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+  .list{padding:4px 24px 14px}
+  .when{font-size:12.5px;font-weight:600}
+  .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:10px 24px 4px;text-align:center}
+  .days button{all:unset;box-sizing:border-box;border-radius:16px;padding:8px 0;font-size:12.5px;color:var(--text-2);cursor:pointer;transition:background .15s;position:relative}
+  .days button:hover{background:var(--sunk)}
+  .days button:focus-visible{box-shadow:0 0 0 2px var(--sel)}
+  .days .on,.days .on:hover{background:var(--ink);color:#B5B5BF}
+  .days .today:not(.on)::after{content:'Today';position:absolute;left:0;right:0;top:-12px;font-size:10px;font-weight:600;color:var(--text-3)}
+  .days u i{display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 1px}
+  a.row.ev{color:inherit;text-decoration:none;border-radius:14px;margin:0 -10px;padding-left:10px;padding-right:10px;transition:background .15s}
+  a.row.ev:hover{background:var(--sunk)}
+  a.row.ev .go2{font-size:16px;color:var(--text-3);margin-left:10px}
+  .ev .ic.rh{background:var(--info-t,#EEF1FF);color:#5B6FD8;box-shadow:none}
+  .ev .ic.mt{background:var(--warn-t);color:var(--warn);box-shadow:none}
+  .wk-empty{padding:18px 0 14px;color:var(--text-2);font-size:14px;display:flex;gap:10px;align-items:center}
+  .wk-empty i{font-size:20px;color:var(--text-3)}
+  .days b{display:block;font-size:18px;font-weight:600;color:var(--ink)}
+  .days .on{background:var(--ink);color:#B5B5BF}.days .on b{color:#fff}
+  .days u{display:flex;justify-content:center;height:5px;margin:4px auto 0;text-decoration:none}
+  .ev .ic{font-size:18px}
+  .kind{font-size:11.5px;font-weight:600;color:var(--text-3);letter-spacing:.06em;text-transform:uppercase}
+  .tbl{padding:6px 24px 14px}
+  .pcell{display:flex;align-items:center;gap:14px}
+  .pcell img{width:56px;height:56px;border-radius:16px;object-fit:cover}
+  .pcell b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .pcell span{font-size:13px;color:var(--text-2)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1280px){.mid,.duo{grid-template-columns:minmax(0,1fr)}}
+  .wm .ticks{padding:2px 24px 20px}
+  .wm .row2{padding:12px 0;border-bottom:1px solid var(--line)}
+  .wm .row2 .tk-h{color:var(--text-2);font-size:14px;margin-bottom:9px}
+  .wm .row2 .tk-h b{color:var(--ink);font-weight:600}
+  .wm .gb{height:5px;border-radius:99px;background:var(--sunk);overflow:hidden}
+  .wm .gb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E9709E,#B57AE8 55%,#7D9CF0)}
+  .wm .tot{display:flex;justify-content:space-between;padding-top:14px;font-size:13.5px;color:var(--text-2)}
+  .wm .tot b{color:var(--ink);font-weight:600}
+  .mb{display:flex;align-items:flex-end;gap:14px;height:90px}
+  .mb .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+  .mb em{font-style:normal;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .mb i{display:block;flex:none;width:30px;border-radius:7px;background:linear-gradient(180deg,#E9709E,#B57AE8 60%,#7D9CF0)}
+  .mb .soft i{background:repeating-linear-gradient(135deg,rgba(181,122,232,.28) 0 4px,rgba(181,122,232,.1) 4px 8px);box-shadow:inset 0 0 0 1px rgba(181,122,232,.45)}
+  .mb .soft em{color:var(--text-2)}
+  .mb span{font-size:11px;color:var(--text-3);white-space:nowrap;line-height:1}
+  .kpi .kpi-top{margin-bottom:14px}
+  @media (max-width:767px){.mb{gap:10px}.mb i{width:22px}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" class="on" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Dashboard</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <div class="bellw">
+      <button class="circle bell" id="bell" aria-label="Notifications, 9 unread" aria-expanded="false"><i class="ti ti-bell"></i><span class="cnt" id="bellN">9</span></button>
+      <div class="np" id="np" role="dialog" aria-label="Notifications"></div>
+    </div>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Good morning, Sindhuri</h1>
+      </div>
+      <div class="acts">
+        <button class="btn dark" data-rm="choose"><i class="ti ti-arrows-exchange"></i>Record money</button>
+      </div>
+    </div>
+
+    <!-- Money position -->
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-building-bank"></i></span><div class="mb"><div class="c"><em>₹2.3L</em><i style="height:26px"></i><span>Now</span></div><div class="c soft"><em>₹4.6L</em><i style="height:52px"></i><span>After settling</span></div></div></div>
+        <small>Shuka fund</small><div class="v"><b>₹2,30,000</b><span class="badge b-pos">₹4,62,400 after settling</span></div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-arrow-down-left"></i></span><div class="mb"><div class="c"><em>₹11L</em><i style="height:52px"></i><span>Received</span></div><div class="c soft"><em>₹2L</em><i style="height:10px"></i><span>Due</span></div></div></div>
+        <small>To receive</small><div class="v"><b>₹2,00,000</b><span class="badge b-neg">Tikkl · late</span></div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-arrow-up-right"></i></span><div class="mb"><div class="c"><em>₹75K</em><i style="height:52px"></i><span>Artists</span></div><div class="c"><em>₹49K</em><i style="height:34px"></i><span>Bills</span></div><div class="c"><em>₹28K</em><i style="height:20px"></i><span>Pay back</span></div></div></div>
+        <small>To pay now</small><div class="v"><b>₹1,52,400</b><span class="badge b-grey">+₹1,70,000 later</span></div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-trending-up"></i></span><div class="mb"><div class="c"><em>₹1.5L</em><i style="height:44px"></i><span>Malaysia</span></div><div class="c soft"><em>₹1.76L</em><i style="height:52px"></i><span>Bengaluru</span></div></div></div>
+        <small>Surplus, held in 2026</small><div class="v"><b>₹3,25,640</b><span class="badge b-pos">2 programs</span></div>
+      </div>
+    </section>
+
+    <!-- Needs you + this week -->
+    <section class="duo">
+      <div class="card">
+        <div class="card-h"><div><h2>Needs you</h2><p>4 of 7 money actions, most urgent first · all CR · Bengaluru</p></div><div class="r"><a class="go" href="notifications-v6.html" aria-label="All actions"><i class="ti ti-arrow-up-right"></i></a></div></div>
+        <div class="list">
+          <div class="row"><span class="ic"><i class="ti ti-arrow-down-left"></i></span><div class="bd"><b>Tikkl · rest of ticket sales</b><span>₹6,00,000 came in on 7 Jan · <span class="when" style="color:var(--neg)">Late, was due 10 Jan</span></span></div><span class="amt" style="color:var(--pos)">+₹2,00,000</span><button class="btn sm" data-rm="in">Received</button></div>
+          <div class="row"><span class="ic"><i class="ti ti-user-dollar"></i></span><div class="bd"><b>Pay 3 artists</b><span>Nidhaga ₹40,000 · Pathangi Brothers ₹20,000 · Samarth ₹15,000</span></div><span class="amt">₹75,000</span><button class="btn sm dark" data-rm="pay" data-t="fee">Pay</button></div>
+          <div class="row"><span class="ic"><i class="ti ti-bulb"></i></span><div class="bd"><b>Pay Shree Lights</b><span>Lighting equipment · <span class="when" style="color:var(--neg)">Bill of 5 Jan, late</span></span></div><span class="amt">₹34,000</span><button class="btn sm" data-rm="pay" data-t="bill">Pay</button></div>
+          <div class="row"><span class="ic"><i class="ti ti-arrow-back-up"></i></span><div class="bd"><b>Pay back Vinay</b><span>Generator ₹12,000 · rehearsal lunch ₹4,800</span></div><span class="amt">₹16,800</span><button class="btn sm" data-rm="pay" data-t="back">Pay back</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div><h2>This week</h2><p id="wkSub">Shows, rehearsals and task deadlines · 30 Nov – 6 Dec</p></div><div class="r"><a class="go" href="program-workspace-v6.html?p=sh-maa&s=tasks" aria-label="All tasks"><i class="ti ti-arrow-up-right"></i></a></div></div>
+        <div class="days" id="wkDays" role="tablist" aria-label="Days this week"></div>
+        <div class="list" id="wkList"></div>
+      </div>
+    </section>
+
+    <!-- Money by program + where it went -->
+    <section class="mid">
+      <div class="card">
+        <div class="card-h">
+          <div><h2>Money in and out</h2><p>Month by month, 2026</p></div>
+          <div class="r"><div class="tabs" id="tabs"><button class="on" data-k="in">Money in</button><button data-k="out">Money out</button><button data-k="net">Surplus</button></div></div>
+        </div>
+        <div class="chart-wrap" id="chart"><svg id="svg" preserveAspectRatio="none"></svg><div class="tip" id="tip"></div></div>
+      </div>
+
+      <div class="card wm">
+        <div class="card-h">
+          <div><h2>Where the money went</h2><p>Costs by group, programs held in 2026</p></div>
+          <div class="r"><a class="go" href="finances-v6.html" aria-label="Open Finances"><i class="ti ti-arrow-up-right"></i></a></div>
+        </div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+    </section>
+
+    <!-- Coming up -->
+    <section class="card">
+      <div class="card-h"><div><h2>Coming up</h2><p>The next show, and programs still being settled</p></div><div class="r"><button class="chip" style="height:42px"><i class="ti ti-filter"></i>All productions<i class="ti ti-chevron-down" style="font-size:16px"></i></button><a class="go" href="programs-v6.html" aria-label="All programs"><i class="ti ti-arrow-up-right"></i></a></div></div>
+      <div class="tbl">
+        <table class="table">
+          <thead><tr><th>Program</th><th>Date</th><th>Venue</th><th>Roles filled</th><th>Surplus</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="pcell"><img src="photos/sh.jpg" alt=""><div><b>Sundara Hanuman</b><span>Chennai</span></div></div></td><td>Sun 24 Jan 2027</td><td>Narada Gana Sabha</td><td><div class="prog"><i style="width:57%"></i><span style="left:57%">4/7</span></div></td><td style="color:var(--pos);font-weight:600">+₹43,360 <span style="color:var(--text-3);font-weight:400">planned</span></td><td><span class="badge b-grey">Planning</span></td><td><a class="more" href="program-workspace-v6.html?p=sh-maa" aria-label="Open SH · Chennai" style="text-decoration:none"><i class="ti ti-chevron-right"></i></a></td></tr>
+            <tr><td><div class="pcell"><img src="photos/cr.jpg" alt=""><div><b>Chidambara Rahasyam</b><span>Bengaluru</span></div></div></td><td>Sat 3 Jan 2026</td><td>Shankaraa Foundation</td><td><div class="prog"><i style="width:100%"></i><span style="left:calc(100% - 20px)">10/10</span></div></td><td style="color:var(--pos);font-weight:600">+₹1,75,640 <span style="color:var(--text-3);font-weight:400">when settled</span></td><td><span class="badge b-warn">Settling</span></td><td><a class="more" href="program-workspace-v6.html?p=cr-blr" aria-label="Open CR · Bengaluru" style="text-decoration:none"><i class="ti ti-chevron-right"></i></a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026. Photos: Unsplash.</p>
+  </div>
+</div>
+
+<script>
+{
+  const NS = 'http://www.w3.org/2000/svg';
+  // Gradient sparklines
+  document.querySelectorAll('.spark').forEach((s, n) => {
+    const v = s.dataset.s.split(',').map(Number), W = 132, H = 44, p = 6;
+    const mn = Math.min(...v), mx = Math.max(...v);
+    const pts = v.map((y, i) => [p + i*(W-2*p)/(v.length-1), mx===mn ? H/2 : H-p-(y-mn)/(mx-mn)*(H-2*p)]);
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    s.innerHTML = `<defs><linearGradient id="sg${n}" gradientUnits="userSpaceOnUse" x1="0" x2="${W}"><stop offset="0" stop-color="#E9709E"/><stop offset=".55" stop-color="#B57AE8"/><stop offset="1" stop-color="#E9709E"/></linearGradient></defs>
+      <path d="${smooth(pts)}" fill="none" stroke="url(#sg${n})" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="5" fill="#fff" stroke="#E4D6F2" stroke-width="2"/>`;
+  });
+  function smooth(p) {
+    let d = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i-1] || p[i], b = p[i], c = p[i+1], e = p[i+2] || c;
+      d += ` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`;
+    }
+    return d;
+  }
+
+  // Money in and out, ₹ lakh per month, Jan–Nov 2026. Totals match the year: in 13.0, out 8.376.
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+  const S = {
+    in:  [1.6,0.9,1.3,0.7,1.5,0.8,1.9,1.0,1.4,0.6,1.3],
+    out: [1.1,0.6,0.85,0.45,1.0,0.5,1.25,0.6,0.9,0.35,0.776],
+  };
+  S.net = S.in.map((v,i) => +(v - S.out[i]).toFixed(2));
+  const svg = document.getElementById('svg'), tip = document.getElementById('tip'), wrap = document.getElementById('chart');
+  const fmt = v => (v < 0 ? '−' : '') + '₹' + Math.abs(v).toFixed(2).replace(/\.?0+$/,'') + 'L';
+  const FOCUS = 6;
+  function draw(k, focus) {
+    const W = wrap.clientWidth, H = wrap.clientHeight, L = 52, B = 30, T = 14;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const v = S[k], top = k === 'net' ? 0.8 : 2.5, bot = 0;
+    const x = i => L + 10 + i*(W - L - 20)/(v.length-1);
+    const y = val => T + (top - val)/(top - bot)*(H - T - B);
+    const pts = v.map((val,i) => [x(i), y(val)]);
+    let g = `<defs>
+      <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#E9709E"/><stop offset=".55" stop-color="#B57AE8"/><stop offset="1" stop-color="#7D9CF0"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="url(#lg)"/></pattern>
+      <mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
+      <linearGradient id="area" x1="0" x2="1"><stop offset="0" stop-color="#E9709E" stop-opacity=".22"/><stop offset=".55" stop-color="#B57AE8" stop-opacity=".18"/><stop offset="1" stop-color="#7D9CF0" stop-opacity=".2"/></linearGradient>
+    </defs>`;
+    const steps = k === 'net' ? [0.8,0.6,0.4,0.2,0] : [2.5,2,1.5,1,0.5,0];
+    for (const s of steps) g += `<line x1="${L}" x2="${W}" y1="${y(s)}" y2="${y(s)}" stroke="#E6E7EE" stroke-dasharray="${s === 0 ? '0' : '3 5'}"/><text class="axis" x="0" y="${y(s)+4}">${s === 0 ? '0' : '₹' + s + 'L'}</text>`;
+    const line = smooth(pts);
+    const area = `${line} L${pts.at(-1)[0]},${y(bot)} L${pts[0][0]},${y(bot)} Z`;
+    g += `<g mask="url(#m)"><path d="${area}" fill="url(#area)"/><path d="${area}" fill="url(#dots)" opacity=".55"/></g>`;
+    g += `<path d="${line}" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/>`;
+    const cw = (W - L - 20)/(v.length-1);
+    M.forEach((m,i) => g += `<text class="axis" x="${x(i)}" y="${H-6}" text-anchor="middle">${m}</text><rect x="${x(i)-cw/2}" y="0" width="${cw}" height="${H-B}" fill="transparent" data-i="${i}"/>`);
+    g += `<circle id="pt" r="8" fill="#fff" stroke="#B57AE8" stroke-width="3"/>`;
+    svg.innerHTML = g;
+    const show = i => {
+      const c = svg.querySelector('#pt'); c.setAttribute('cx', pts[i][0]); c.setAttribute('cy', pts[i][1]);
+      tip.innerHTML = `<small>${M[i]}</small>${fmt(v[i])}`;
+      tip.style.left = pts[i][0] + 'px'; tip.style.top = (pts[i][1] - 16) + 'px';
+    };
+    svg.querySelectorAll('rect[data-i]').forEach(r => r.addEventListener('mouseenter', () => show(+r.dataset.i)));
+    show(focus);
+  }
+  let cur = 'in';
+  draw(cur, FOCUS);
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    cur = b.dataset.k; draw(cur, FOCUS);
+  }));
+  addEventListener('resize', () => draw(cur, FOCUS));
+
+  // Where the money went: costs by group, programs held in 2026 (₹)
+  const C = [['Artist fees',580000],['Lighting, sound and photos',124000],['Venue and generator',76500],['Food and the rest',29400],['Promotion and props',27700]];
+  const r = n => '₹' + n.toLocaleString('en-IN');
+  document.getElementById('ticks').innerHTML = C.map(([n,v]) => `<div class="row2"><div class="tk-h"><span>${n}</span><b>${r(v)}</b></div><div class="gb"><i style="width:${v/580000*100}%"></i></div></div>`).join('')
+    + `<div class="tot"><span>Total costs</span><span><b>₹8,37,600</b> of ₹13,00,000 in</span></div>`;
+}
+</script>
+
+<script src="notif-panel.js"></script>
+
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+<script>
+/* This week: each day has its own plans; every row opens the page where it is handled. */
+(() => {
+  const days = document.getElementById('wkDays'); if (!days) return;
+  const PW = 'program-workspace-v6.html';
+  // kind: task | late | show | rehearsal | meeting | money
+  const WEEK = [
+    {d:'Mon', n:30, full:'Monday 30 Nov', items:[
+      ['late','bulb','Book lighting and sound','<span class="when" style="color:var(--neg)">5 days late</span> · SH · Chennai · Sindhuri','Task',PW+'?p=sh-maa&s=tasks'],
+      ['task','receipt','Sort 5 bill photos','Dropped 28–30 Nov · CR · Bengaluru and SH · Chennai','Task','bills-v6.html'],
+      ['money','user-dollar','Pay 3 artists','Nidhaga, Pathangi Brothers, Samarth · CR · Bengaluru','Money',PW+'?p=cr-blr&s=pay']]},
+    {d:'Tue', n:1, full:'Tuesday 1 Dec', items:[
+      ['meeting','phone','Call Janardhan about the Chennai fee','Violin role still open · Vinay','Call','person-v6.html?id=janardhan'],
+      ['task','users','Confirm Sita dancer and vocalists','SH · Chennai · Vinay','Task',PW+'?p=sh-maa&s=artists']]},
+    {d:'Wed', n:2, full:'Wednesday 2 Dec', items:[
+      ['rehearsal','music','Rehearsal · first read-through','6 to 9 pm · Jayanagar studio · SH','Rehearsal','production-v6.html?p=SH']]},
+    {d:'Thu', n:3, full:'Thursday 3 Dec', items:[
+      ['meeting','palette','Poster first look with Chandana','11 am · video call · SH · Chennai','Meeting',PW+'?p=sh-maa&s=tasks'],
+      ['money','arrow-down-left','Follow up Tikkl for the last payment','Late since 10 Jan · CR · Bengaluru · Sindhuri','Money',PW+'?p=cr-blr&s=in']]},
+    {d:'Fri', n:4, full:'Friday 4 Dec', items:[
+      ['task','file-description','Send stage plan to the sabha','Due today · SH · Chennai · Vinay','Task',PW+'?p=sh-maa&s=tasks']]},
+    {d:'Sat', n:5, full:'Saturday 5 Dec', items:[
+      ['rehearsal','music','Rehearsal · full run with music','4 to 8 pm · Jayanagar studio · SH','Rehearsal','production-v6.html?p=SH'],
+      ['meeting','map-pin','Visit Narada Gana Sabha stage','Measure the stage for the plan · Vinay','Visit',PW+'?p=sh-maa']]},
+    {d:'Sun', n:6, full:'Sunday 6 Dec', items:[]},
+  ];
+  const DOT = {late:'var(--neg)', task:'var(--g2)', money:'var(--g1)', rehearsal:'#7D9CF0', meeting:'var(--warn)'};
+  const IC = {rehearsal:'rh', meeting:'mt'};
+  const SHOW = `<a class="row ev" href="production-v6.html?p=SH"><span class="ic"><i class="ti ti-masks-theater"></i></span><div class="bd"><b>Sundara Hanuman, Chennai</b><span>Sun 24 Jan · Narada Gana Sabha · in 55 days</span></div><span class="kind">Next show</span><i class="ti ti-chevron-right go2"></i></a>`;
+  const q = new URLSearchParams(location.search);
+  let cur = Math.max(0, WEEK.findIndex(w => String(w.n) === q.get('day')));
+  function draw() {
+    days.innerHTML = WEEK.map((w, i) => `<button role="tab" aria-selected="${i === cur}" class="${i === cur ? 'on' : ''} ${i === 0 ? 'today' : ''}" data-i="${i}" aria-label="${w.full}, ${w.items.length || 'nothing'} planned">${w.d}<b>${w.n}</b><u>${[...new Set(w.items.map(x => x[0]))].slice(0, 3).map(k => `<i style="background:${DOT[k]}"></i>`).join('')}</u></button>`).join('');
+    const w = WEEK[cur];
+    document.getElementById('wkSub').textContent = `${cur === 0 ? 'Today, ' : ''}${w.full} · ${w.items.length ? w.items.length + (w.items.length === 1 ? ' thing' : ' things') + ' planned' : 'nothing planned'}`;
+    document.getElementById('wkList').innerHTML = (w.items.length ? w.items.map(x => `<a class="row ev" href="${x[5]}"><span class="ic ${IC[x[0]] || ''}"><i class="ti ti-${x[1]}"></i></span><div class="bd"><b>${x[2]}</b><span>${x[3]}</span></div><span class="kind">${x[4]}</span><i class="ti ti-chevron-right go2"></i></a>`).join('')
+      : `<div class="wk-empty"><i class="ti ti-mood-smile"></i>A free day. Nothing is due and no rehearsal is planned.</div>`) + SHOW;
+    days.querySelectorAll('button').forEach(b => b.onclick = () => { cur = +b.dataset.i; draw(); });
+  }
+  days.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { cur = (cur + (e.key === 'ArrowRight' ? 1 : 6)) % 7; draw(); days.querySelector('.on').focus(); } });
+  draw();
+})();
+</script>
+</body>
+</html>

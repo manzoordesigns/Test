@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Programs (v6)</title>
+<meta name="claude:search" content="Shuka's Programs screen: headline numbers, a waiting-to-settle strip for Chidambara Rahasyam Bengaluru, and a filterable list of the 3 programs (CR Bengaluru, SH Chennai, CR Malaysia) with dates, status, roles filled, money to receive and pay, and surplus.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Colours and components come from shuka-ui.css. Follows IA-v1 › Programs. */
+  .mid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+  .strip .bd{flex:1}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .strip .amt{font-weight:600;color:var(--pos);font-size:16px;white-space:nowrap}
+  .strip .amt small{font-weight:400;color:var(--text-3);font-size:12.5px}
+  /* Ready to settle call-out (dark feature card) */
+  .settle .big{font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:18px}
+  .settle .what{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px;border-radius:16px;background:var(--dark-2)}
+  .settle .what img{width:52px;height:52px;border-radius:14px;object-fit:cover}
+  .settle .what b{display:block;font-weight:600}
+  .settle .what span{font-size:13px;color:#B5B5BF}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:#D8D8E0}
+  .checks span{display:inline-flex;align-items:center;gap:6px}
+  .checks i{color:#9BD36A;font-size:16px}
+  .settle .btn{margin-top:18px;width:100%;justify-content:center;background:#fff;color:var(--ink);box-shadow:none}
+
+  /* Production cards */
+  .prod{padding:20px 22px;display:flex;flex-direction:column}
+  .prod-top{display:flex;align-items:center;gap:14px}
+  .prod-top img{width:60px;height:60px;border-radius:18px;object-fit:cover}
+  .prod-top b{display:block;font-size:17px;font-weight:700;color:var(--ink)}
+  .prod-top span{font-size:13px;color:var(--text-2)}
+  .code{margin-left:auto;font:600 12px 'Figtree';letter-spacing:.08em;color:var(--text-2);background:var(--sunk);border-radius:8px;padding:4px 8px}
+  .pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+  .pstats div{background:var(--sunk);border-radius:14px;padding:10px 12px}
+  .pstats small{display:block;font-size:12px;color:var(--text-2)}
+  .pstats b{font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .pinfo{display:flex;flex-direction:column;margin-bottom:16px}
+  .pinfo div{display:flex;justify-content:space-between;padding:9px 2px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text-2)}
+  .pinfo b{font-weight:600;color:var(--ink)}
+  .prod .acts{margin-top:auto;display:flex;gap:8px}
+  .prod .acts .btn{flex:1;justify-content:center}
+
+  /* Programs list */
+  .bar{display:flex;align-items:center;gap:10px;padding:8px 24px 6px;flex-wrap:wrap}
+  .bar .search{margin-left:0;width:300px;height:44px;box-shadow:0 0 0 1px var(--line)}
+  .bar .chip{height:44px;box-shadow:0 0 0 1px var(--line)}
+  .bar .view{margin-left:auto}
+  .tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.05);font-size:12px;line-height:20px;text-align:center}
+  .tabs button.on .n{background:var(--ink);color:#fff}
+  .tbl{padding:12px 24px 18px}
+  .pcell{display:flex;align-items:center;gap:14px}
+  .pcell img{width:52px;height:52px;border-radius:16px;object-fit:cover}
+  .pcell .ph{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--sunk);color:var(--text-3);font-size:20px}
+  .pcell b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .pcell span{font-size:12.5px;color:var(--text-3);letter-spacing:.02em}
+  .table td.num{text-align:right;color:var(--text)}
+  .table th.num{text-align:right}
+  .table td.num b{font-weight:600}
+  .group td{background:transparent!important;padding:20px 18px 8px;border-bottom:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+  .dim td{opacity:.62}
+  .dim td:last-child{opacity:1}
+  .muted{color:var(--text-3)!important}
+  .empty{display:none;padding:40px;text-align:center;color:var(--text-2)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1300px){.mid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" class="on" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><b>Programs</b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Programs</h1>
+        <p>Every staging of every production, from planning to fully settled.</p>
+      </div>
+      <div class="acts">
+        <a class="btn dark" href="new-program-v6.html" style="text-decoration:none"><i class="ti ti-plus"></i>New program</a>
+      </div>
+    </div>
+
+    <!-- Headline numbers -->
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-calendar-event"></i></span></div>
+        <small>Programs</small><div class="v"><b>3</b><span class="badge b-grey">2 held in 2026 · 1 planning</span></div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-arrow-down-left"></i></span></div>
+        <small>To receive</small><div class="v"><b>₹2,00,000</b><span class="badge b-neg">Tikkl · late</span></div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-arrow-up-right"></i></span></div>
+        <small>To pay now</small><div class="v"><b>₹1,52,400</b><span class="badge b-grey">₹1,70,000 later</span></div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-top"><span class="ic"><i class="ti ti-trending-up"></i></span></div>
+        <small>Surplus, held in 2026</small><div class="v"><b>₹3,25,640</b><span class="badge b-pos">Chennai planned ₹43,360</span></div>
+      </div>
+    </section>
+
+    <!-- Waiting to settle -->
+    <section class="card strip">
+      <img src="photos/cr.jpg" alt="">
+      <div class="bd"><b>Chidambara Rahasyam · Bengaluru is waiting to settle</b><span>₹2,00,000 still to come from Tikkl (late) · ₹1,52,400 still to pay</span></div>
+      <span class="amt">+₹2,32,400 <small>to the Shuka fund</small></span>
+      <a class="btn sm" href="program-workspace-v6.html?p=cr-blr&amp;s=settle"><i class="ti ti-lock"></i>See what's left</a>
+    </section>
+
+    <!-- All programs -->
+    <section class="card">
+      <div class="card-h">
+        <div><h2>All programs</h2><p id="count">3 programs</p></div>
+        <div class="r">
+          <div class="tabs" id="tabs">
+            <button class="on" data-s="all">All<span class="n">3</span></button>
+            <button data-s="planning">Planning<span class="n">1</span></button>
+            <button data-s="progress">In progress<span class="n">1</span></button>
+            <button data-s="ready">Ready to settle<span class="n">0</span></button>
+            <button data-s="settled">Fully settled<span class="n">1</span></button>
+            <button data-s="cancelled">Cancelled<span class="n">0</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="bar">
+        <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Search by name, city or code" style="border:0;background:none;font:inherit;color:var(--text);outline:none;width:100%"></label>
+        <button class="chip"><i class="ti ti-masks-theater"></i>All productions<i class="ti ti-chevron-down" style="font-size:16px"></i></button>
+        <button class="chip"><i class="ti ti-map-pin"></i>All cities<i class="ti ti-chevron-down" style="font-size:16px"></i></button>
+      </div>
+      <div class="tbl">
+        <table class="table" id="list">
+          <thead><tr><th>Program</th><th>Date</th><th>Status</th><th>Roles filled</th><th class="num">To receive</th><th class="num">To pay</th><th class="num">Surplus</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="empty">No programs match. Try another status or search.</div>
+      </div>
+    </section>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<script>
+{
+  // The 3 programs. s: planning | progress | ready | settled
+  const P = [
+    {k:'cr-blr',p:'Chidambara Rahasyam',c:'Bengaluru',code:'SHK-CR-BLR-260103-01',d:'Sat 3 Jan 2026',dn:'Shankaraa Foundation',s:'progress',sn:'Show done · settling',r:[10,10],rn:'2 roles not used',rec:200000,recN:'late · Tikkl',pay:152400,payN:'7 payments',sur:175640,surN:'when settled',img:'cr'},
+    {k:'sh-maa',p:'Sundara Hanuman',c:'Chennai',code:'SHK-SH-MAA-270124-03',d:'Sun 24 Jan 2027',dn:'in 55 days',s:'planning',sn:'Tasks 1 of 8 · 1 late',r:[4,7],rn:'3 open',rec:0,recN:'from the show day',pay:0,payN:'₹1,70,000 later',sur:43360,surN:'planned',img:'sh'},
+    {k:'cr-malaysia',p:'Chidambara Rahasyam',c:'Malaysia',code:'',d:'31 Jan – 1 Feb 2026',dn:'2 performances',s:'settled',sn:'Closed on 1 Feb',r:null,rec:0,pay:0,sur:150000,surN:'final',img:'cr'},
+  ];
+  const ST = {planning:['Planning','b-grey'],progress:['In progress','b-pos'],ready:['Ready to settle','b-info'],settled:['Fully settled','b-grey']};
+  const L = n => '₹' + Math.abs(n).toLocaleString('en-IN');
+  const OPEN = ['progress','planning','ready'];
+  const sub = t => t ? `<div style="font-size:11.5px;color:var(--text-3)">${t}</div>` : '';
+  function row(x) {
+    const closed = !OPEN.includes(x.s), url = `program-workspace-v6.html?p=${x.k}`;
+    const pic = `<img src="photos/${x.img}.jpg" alt="">`;
+    const st = ST[x.s];
+    const icon = x.s === 'settled' ? '<i class="ti ti-lock" style="font-size:13px"></i>' : '';
+    let roles = '<span class="muted">—</span>';
+    if (x.r) { const pct = Math.round(x.r[0]/x.r[1]*100);
+      roles = `<div class="prog"><i style="width:${pct}%"></i><span style="left:clamp(20px,${pct}%,calc(100% - 20px))">${x.r[0]}/${x.r[1]}</span></div>${x.rn ? `<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">${x.rn}</div>` : ''}`; }
+    const money = (v, n) => (v ? `<b>${L(v)}</b>` : '<span class="muted">—</span>') + sub(n);
+    const sur = `<b style="color:var(--pos)">+${L(x.sur)}</b>${sub(x.surN)}`;
+    return `<tr data-s="${x.s}" data-k="${x.k}"${closed ? ' class="dim"' : ''}>
+      <td><div class="pcell">${pic}<div><b><a href="${url}" style="color:inherit;text-decoration:none">${x.p} · ${x.c}</a></b><span>${x.code || 'Grant funded · no code'}</span></div></div></td>
+      <td>${x.d}${sub(x.dn)}</td>
+      <td><span class="badge ${st[1]}">${icon}${st[0]}</span>${sub(x.sn)}</td>
+      <td>${roles}</td>
+      <td class="num">${money(x.rec, x.recN)}</td><td class="num">${money(x.pay, x.payN)}</td><td class="num">${sur}</td>
+      <td style="text-align:right"><a class="more" href="${url}" aria-label="Open" style="text-decoration:none"><i class="ti ti-chevron-right"></i></a></td></tr>`;
+  }
+  const tb = document.querySelector('#list tbody');
+  let status = 'all';
+  function render() {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const rows = P.filter(x => (status === 'all' || x.s === status) && (!q || (x.p+' '+x.c+' '+x.code).toLowerCase().includes(q)));
+    const open = rows.filter(x => OPEN.includes(x.s)), closed = rows.filter(x => !OPEN.includes(x.s));
+    let h = '';
+    if (status === 'all' && open.length) h += `<tr class="group"><td colspan="8">Open · ${open.length}</td></tr>`;
+    h += open.map(row).join('');
+    if (status === 'all' && closed.length) h += `<tr class="group"><td colspan="8">Closed · ${closed.length}</td></tr>`;
+    h += closed.map(row).join('');
+    tb.innerHTML = h;
+    document.getElementById('empty').style.display = rows.length ? 'none' : 'block';
+    document.getElementById('empty').innerHTML = status === 'cancelled' && !q ? '<b style="display:block;color:var(--ink);font-size:15px">No cancelled programs</b>A cancelled program shows here with its history. Cancel one from the ⋯ menu on its page.' : 'No programs match. Try another status or search.';
+    document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' program' : ' programs');
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    status = b.dataset.s; render();
+  }));
+  document.getElementById('q').addEventListener('input', () => { render(); });
+  render();
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

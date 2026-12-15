@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Sign in (v6)</title>
+<meta name="claude:search" content="Shuka's sign-in screen: email and password, a wrong-password message, forgot password, reset link sent, and signed-out. Review with ?st=signin|error|forgot|sent|out">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  body{min-height:100vh}
+  .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .brand .logo{width:52px;height:52px}
+  .brand b{font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .card.auth{width:460px;max-width:100%;padding:34px 34px 30px;border-radius:30px;display:flex;flex-direction:column;gap:16px}
+  .auth h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .auth .lead{font-size:15px;color:var(--text-2);margin-top:-8px;line-height:1.5}
+  .auth .btn.dark{justify-content:center;height:52px;font-size:16px;width:100%}
+  .auth .opts{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text-2)}
+  .auth .opts label{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .auth .cbx{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border-radius:6px;border:1.5px solid var(--sel);background:var(--card-solid);cursor:pointer;display:grid;place-items:center;transition:background .15s,border-color .15s}
+  .auth .cbx:checked{background:var(--ink);border-color:var(--ink)}
+  .auth .cbx:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .auth .cbx:focus-visible{outline:2px solid var(--g2,#B57AE8);outline-offset:2px}
+  .auth a.lk,.auth button.lk{font:600 14px 'Figtree',sans-serif;color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+  .auth a.lk:hover,.auth button.lk:hover{text-decoration:underline}
+  .auth .input input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 15px 'Figtree',sans-serif;color:var(--ink)}
+  .auth .input:focus-within{box-shadow:0 0 0 2px var(--g2)}
+  .auth .eye{border:0;background:none;cursor:pointer;color:var(--text-3);font-size:19px;display:grid;place-items:center;padding:0}
+  .auth .bad .input{box-shadow:0 0 0 1.5px var(--neg)}
+  .msg{display:flex;gap:10px;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.45}
+  .msg i{font-size:19px;flex:none;margin-top:1px}
+  .msg.neg{background:var(--neg-t);color:#9B2C2C}.msg.ok{background:var(--pos-t);color:#1F6B3F}.msg.info{background:var(--sunk);color:var(--text-2)}
+  .msg b{color:inherit}
+  .big{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:32px;color:#fff;background:var(--grad);box-shadow:0 18px 40px -16px rgba(181,122,232,.8);margin:4px auto 4px}
+  .center{text-align:center}
+  .auth .demo-note{font-size:12.5px;color:var(--text-3);margin:10px 0 0}
+  .auth .center.two{display:flex;justify-content:center;gap:8px 24px;flex-wrap:wrap}
+  .help{margin-top:22px;font-size:13.5px;color:var(--text-3);text-align:center;max-width:420px;line-height:1.5}
+  .help b{color:var(--text-2);font-weight:600}
+  .review{position:fixed;left:20px;bottom:20px;display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);box-shadow:var(--shadow);font-size:12.5px}
+  .review span{padding:0 6px 0 10px;align-self:center;color:var(--text-3)}
+  .review a{padding:6px 12px;border-radius:99px;color:var(--text-2);text-decoration:none}
+  .review a.on{background:var(--ink);color:#fff}
+  .hidden{display:none!important}
+  @media (max-width:767px){.card.auth{padding:26px 20px 22px}.review{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo"><span class="bird"></span></div><b>Shuka</b></div>
+
+  <!-- sign in, also wrong password and signed out -->
+  <form class="card auth" id="v-signin" novalidate>
+    <div class="msg info hidden" id="outMsg"><i class="ti ti-hand-stop"></i><span>You’re signed out. See you soon.</span></div>
+    <h1>Sign in</h1>
+    <p class="lead">To Shuka’s programs, people and money.</p>
+    <div class="msg neg hidden" id="errMsg" role="alert"><i class="ti ti-alert-circle"></i><span><b>That email and password don’t match.</b> Check them and try again, or reset your password.</span></div>
+    <div class="field" id="fEmail"><label for="email">Email</label><div class="input"><i class="ti ti-mail"></i><input id="email" type="email" autocomplete="username" placeholder="you@example.com"></div><span class="hint hidden" style="color:var(--neg)" id="eHint">Type your email.</span></div>
+    <div class="field" id="fPass"><label for="pw">Password</label><div class="input"><i class="ti ti-lock"></i><input id="pw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" id="eye" aria-label="Show password"><i class="ti ti-eye"></i></button></div><span class="hint hidden" style="color:var(--neg)" id="pHint">Type your password.</span></div>
+    <div class="opts"><label><input type="checkbox" class="cbx" id="keep" checked>Keep me signed in</label><button type="button" class="lk" data-v="forgot">Forgot password?</button></div>
+    <button class="btn dark" type="submit"><i class="ti ti-login"></i>Sign in</button>
+  </form>
+
+  <!-- forgot password -->
+  <form class="card auth hidden" id="v-forgot" novalidate>
+    <h1>Reset your password</h1>
+    <p class="lead">Type the email you sign in with. We’ll send a link to set a new password.</p>
+    <div class="field" id="fEmail2"><label for="email2">Email</label><div class="input"><i class="ti ti-mail"></i><input id="email2" type="email" placeholder="you@example.com"></div><span class="hint hidden" style="color:var(--neg)" id="e2Hint">Type your email.</span></div>
+    <button class="btn dark" type="submit"><i class="ti ti-send"></i>Send reset link</button>
+    <div class="center"><button type="button" class="lk" data-v="signin"><i class="ti ti-arrow-left"></i> Back to sign in</button></div>
+  </form>
+
+  <!-- link sent -->
+  <div class="card auth hidden center" id="v-sent">
+    <span class="big"><i class="ti ti-mail-check"></i></span>
+    <h1>Check your email</h1>
+    <p class="lead" style="margin-top:0">If <b id="sentTo">that email</b> belongs to someone on the team, a reset link is on its way. It works for 1 hour.</p>
+    <div class="msg info" style="text-align:left"><i class="ti ti-info-circle"></i><span>Nothing in a few minutes? Look in spam, or ask an Admin to check your email in Settings › Team access.</span></div>
+    <button class="btn dark" type="button" data-v="reset"><i class="ti ti-key"></i>Open the reset link</button>
+    <p class="demo-note">Demo only: this button stands in for the link in the email.</p>
+    <div class="center two"><button type="button" class="lk" id="again"><i class="ti ti-refresh"></i> Send the link again</button><button type="button" class="lk" data-v="signin"><i class="ti ti-arrow-left"></i> Back to sign in</button></div>
+    <p class="hint hidden" id="againMsg" role="status" style="color:var(--pos);margin-top:10px;font-size:13.5px">Sent again.</p>
+  </div>
+
+  <!-- set a new password (opened from the emailed link) -->
+  <form class="card auth hidden" id="v-reset" novalidate>
+    <h1>Set a new password</h1>
+    <p class="lead">For <b id="resetFor">your account</b>.</p>
+    <div class="field" id="fNew"><label for="pwNew">New password</label><div class="input"><i class="ti ti-lock"></i><input id="pwNew" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="eye" data-eye="pwNew" aria-label="Show password"><i class="ti ti-eye"></i></button></div><span class="hint" id="nHint">At least 8 characters, with a letter and a number.</span></div>
+    <div class="field" id="fNew2"><label for="pwNew2">Type it again</label><div class="input"><i class="ti ti-lock-check"></i><input id="pwNew2" type="password" autocomplete="new-password" placeholder="Same password again"><button type="button" class="eye" data-eye="pwNew2" aria-label="Show password"><i class="ti ti-eye"></i></button></div><span class="hint hidden" style="color:var(--neg)" id="n2Hint">The two passwords don’t match.</span></div>
+    <button class="btn dark" type="submit"><i class="ti ti-check"></i>Set new password</button>
+    <div class="center"><button type="button" class="lk" data-v="signin"><i class="ti ti-arrow-left"></i> Back to sign in</button></div>
+  </form>
+
+  <!-- password changed -->
+  <div class="card auth hidden center" id="v-done">
+    <span class="big"><i class="ti ti-circle-check"></i></span>
+    <h1>Password changed</h1>
+    <p class="lead" style="margin-top:0">Your new password is set. Use it to sign in from now on.</p>
+    <button class="btn dark" type="button" id="doneGo"><i class="ti ti-login"></i>Sign in</button>
+  </div>
+
+  <p class="help">New to the team? <b>An Admin adds you</b> in Settings › Team access, and you get an email to set your password.</p>
+</div>
+
+<nav class="review" aria-label="Review states"><span>States</span>
+  <a href="?st=signin" data-st="signin">Sign in</a><a href="?st=error" data-st="error">Wrong password</a><a href="?st=forgot" data-st="forgot">Forgot</a><a href="?st=sent" data-st="sent">Link sent</a><a href="?st=reset" data-st="reset">New password</a><a href="?st=done" data-st="done">Changed</a><a href="?st=out" data-st="out">Signed out</a></nav>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const st = new URLSearchParams(location.search).get('st') || 'signin';
+  function view(v) { ['signin','forgot','sent','reset','done'].forEach(k => $('v-' + k).classList.toggle('hidden', k !== v)); }
+  function bad(f, h, on) { $(f).classList.toggle('bad', on); $(h).classList.toggle('hidden', !on); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view(b.dataset.v); $('errMsg').classList.add('hidden'); if (b.dataset.v === 'forgot') $('email2').value = $('email').value; if (b.dataset.v === 'reset') { $('resetFor').textContent = $('sentTo').textContent; $('pwNew').value = $('pwNew2').value = ''; $('pwNew').focus(); } } });
+  document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $(b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.innerHTML = `<i class="ti ti-eye${sh ? '-off' : ''}"></i>`; b.setAttribute('aria-label', sh ? 'Hide password' : 'Show password'); });
+  $('eye').onclick = () => { const s = $('pw').type === 'password'; $('pw').type = s ? 'text' : 'password'; $('eye').innerHTML = `<i class="ti ti-eye${s ? '-off' : ''}"></i>`; $('eye').setAttribute('aria-label', s ? 'Hide password' : 'Show password'); };
+  // Prototype: only the demo account signs in. Anything else shows the wrong-password message.
+  const DEMO = ['sindhuri@shuka.com', 'Welcome@123'], isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+  $('v-signin').onsubmit = e => { e.preventDefault();
+    const em = $('email').value.trim(), pw = $('pw').value;
+    $('eHint').textContent = em ? 'That doesn’t look like an email.' : 'Type your email.';
+    bad('fEmail', 'eHint', !isEmail(em)); bad('fPass', 'pHint', !pw); $('errMsg').classList.add('hidden'); $('outMsg').classList.add('hidden');
+    if (!isEmail(em) || !pw) return;
+    if (em.toLowerCase() !== DEMO[0] || pw !== DEMO[1]) { $('errMsg').classList.remove('hidden'); $('pw').value = ''; $('pw').focus(); return; }
+    location.href = 'today-v6.html'; };
+  $('v-forgot').onsubmit = e => { e.preventDefault(); const em = $('email2').value.trim(); $('e2Hint').textContent = em ? 'That doesn’t look like an email.' : 'Type your email.'; bad('fEmail2', 'e2Hint', !isEmail(em)); if (!isEmail(em)) return; $('sentTo').textContent = em; $('againMsg').classList.add('hidden'); view('sent'); };
+  $('again').onclick = () => { $('againMsg').classList.remove('hidden'); $('again').disabled = true; setTimeout(() => $('again').disabled = false, 4000); };
+  $('v-reset').onsubmit = e => { e.preventDefault();
+    const a = $('pwNew').value, b2 = $('pwNew2').value, weak = a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a);
+    $('fNew').classList.toggle('bad', weak); $('nHint').style.color = weak ? 'var(--neg)' : '';
+    bad('fNew2', 'n2Hint', !weak && a !== b2);
+    if (weak) return $('pwNew').focus(); if (a !== b2) return $('pwNew2').focus();
+    DEMO[1] = a; view('done'); };
+  $('doneGo').onclick = () => { $('pw').value = ''; view('signin'); $('pw').focus(); };
+  document.querySelectorAll('.review a').forEach(a => a.classList.toggle('on', a.dataset.st === st));
+  // Demo account, filled in so one click on Sign in opens the app.
+  $('email').value = 'sindhuri@shuka.com'; if (st !== 'error') $('pw').value = 'Welcome@123';
+  if (st === 'error') { $('email').value = 'sindhuri@shuka.com'; $('errMsg').classList.remove('hidden'); }
+  if (st === 'out') { $('outMsg').classList.remove('hidden'); $('email').value = 'sindhuri@shuka.com'; }
+  if (st === 'sent') $('sentTo').textContent = 'sindhuri@shuka.com';
+  view(['forgot','sent','reset','done'].includes(st) ? st : 'signin');
+  if (st === 'reset') $('resetFor').textContent = 'sindhuri@shuka.com';
+  if (st === 'forgot') $('email2').value = 'sindhuri@shuka.com';
+}
+</script>
+</body>
+</html>

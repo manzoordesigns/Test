@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Person profile (v6)</title>
+<meta name="claude:search" content="Shuka's person profile in the minimal soft-glass theme: contact and payment details, programs and fees agreed, paid and pending per program, tasks, and money paid from their own pocket — for every person in Artists and team (Vinay, Chandana, Sindhuri and the artists).">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Artists and team › Person profile. Same compact header + tabs as the workspaces. */
+  .hero{display:flex;gap:20px;align-items:center;padding:16px 20px;margin-bottom:16px}
+  .hero .big{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff;flex:none}
+  .hero img.big{object-fit:cover}
+  .hero .acts{flex-wrap:wrap}
+  .secnav{max-width:100%;overflow-x:auto}
+  .tw{overflow-x:auto}
+  .tw .table{min-width:520px}
+  .card-h .r{flex-wrap:wrap}
+  .li .due{font-size:13.5px;color:var(--text-2);text-align:right;max-width:340px}
+  .li .due.late{color:var(--neg);font-weight:600}
+  .li.done b{color:var(--text-2);font-weight:500;text-decoration:line-through;text-decoration-color:#C9CAD3}
+  .chk.on{background:var(--pos);border-color:var(--pos);display:grid;place-items:center;color:#fff;font-size:14px}
+  .hero .bd{flex:1;min-width:0}
+  .hero .tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:6px 0 8px;line-height:1.1}
+  .facts{display:flex;gap:22px;flex-wrap:wrap}
+  .facts > div{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
+  .facts i{font-size:17px;color:var(--text-3)}
+  .hero .acts{display:flex;gap:10px}
+  .secnav{display:inline-flex;gap:2px;padding:5px;background:var(--card);border-radius:var(--r-pill);box-shadow:var(--shadow);margin-bottom:20px}
+  .secnav button{border:0;background:none;border-radius:var(--r-pill);padding:10px 18px;font:500 14px 'Figtree';color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .secnav button:hover{color:var(--ink)}
+  .secnav button.on{background:var(--ink);color:#fff}
+  .secnav .n{font-size:11.5px;font-weight:600;min-width:20px;padding:0 6px;border-radius:99px;line-height:19px;background:rgba(0,0,0,.06);text-align:center}
+  .secnav .n.neg{background:var(--neg-t);color:var(--neg)}
+  .secnav button.on .n{background:rgba(255,255,255,.18);color:#fff}
+  .strip{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:20px}
+  .strip .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--sunk);color:var(--ink);flex:none}
+  .strip .bd{flex:1}
+  .strip b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  .strip .bd span{font-size:13px;color:var(--text-2)}
+  .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+  .pad{padding:6px 24px 20px}
+  .sec-h{display:flex;align-items:flex-end;gap:12px;margin:4px 0 18px}
+  .sec-h h2{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .sec-h p{font-size:14.5px;color:var(--text-2);margin-top:2px}
+  .sec-h .r{margin-left:auto;display:flex;gap:10px}
+  .kv{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2)}
+  .kv:last-child{border-bottom:0}
+  .kv i{font-size:19px;color:var(--text-3)}
+  .kv span{flex:1}
+  .kv b{color:var(--ink);font-weight:600;text-align:right}
+  .li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .li:last-child{border-bottom:0}
+  .li .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:19px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+  .li .bd{flex:1}
+  .li b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+  .li span.s{font-size:13px;color:var(--text-2)}
+  .li .amt{font-weight:600;color:var(--ink);white-space:nowrap}
+  .chk{width:22px;height:22px;border-radius:7px;border:2px solid #CFD0D8;flex:none}
+  .tbl{padding:8px 24px 18px}
+  .table td.num,.table th.num{text-align:right}
+  .table td b{color:var(--ink);font-weight:600}
+  .muted{color:var(--text-3)!important}.red{color:var(--neg)!important}.grn{color:var(--pos)!important}
+  .empty{padding:48px 24px;text-align:center;color:var(--text-2)}
+  .empty i{font-size:28px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:var(--sunk);color:var(--text-3)}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+  .note{display:flex;gap:12px;padding:16px 18px;border-radius:18px;background:var(--sunk);font-size:13.5px;color:var(--text-2);margin-top:20px}
+  .note i{font-size:20px}
+  .note b{color:var(--ink)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  .foot a{color:var(--text-2)}
+  /* Profile header: tall card with a soft cover, large photo and tabs built in */
+  .hero{display:block;padding:0;overflow:hidden;margin-bottom:20px}
+  .cover{position:relative;height:176px;overflow:hidden;background:#16161E}
+  .cover .cbtn{position:absolute;z-index:1;top:16px;right:16px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px)}
+  .phead{position:relative;display:flex;align-items:flex-end;gap:24px;padding:0 28px;margin-top:-56px}
+  .pav{width:140px;height:140px;border-radius:50%;border:5px solid #fff;box-shadow:0 14px 34px -14px rgba(30,30,70,.45);flex:none;object-fit:cover;display:grid;place-items:center;font-size:44px;font-weight:700;color:#fff;background:var(--sunk)}
+  .pid{flex:1;min-width:0;padding-bottom:10px}
+  .pid h1{font-size:30px;font-weight:700;letter-spacing:-.025em;color:var(--ink);line-height:1.1}
+  .pid p{font-size:15px;color:var(--text-2);margin-top:6px}
+  .phead .acts{display:flex;gap:10px;padding-bottom:12px;flex-wrap:wrap}
+  .pmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 28px 0 192px}
+  .pmeta .f{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;background:var(--sunk);font-size:13px;color:var(--text-2)}
+  .pmeta .f i{font-size:15px;color:var(--text-3)}
+  .pmeta .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+  .ptabs{display:flex;gap:30px;padding:0 28px;margin-top:20px;border-top:1px solid var(--line);overflow-x:auto}
+  .ptabs button{border:0;background:none;padding:16px 2px 14px;border-bottom:2px solid transparent;font:500 14.5px 'Figtree';color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .ptabs button:hover{color:var(--ink)}
+  .ptabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+  .ptabs .n{font-size:11.5px;font-weight:600;min-width:20px;padding:0 6px;border-radius:99px;line-height:19px;background:rgba(0,0,0,.06);text-align:center}
+  .ptabs .n.neg{background:var(--neg-t);color:var(--neg)}
+  /* Overview: side column + main column */
+  .ov{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
+  .ov .col{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .ov .strip{margin-bottom:0}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 6px}
+  .stat3 small{display:block;margin-top:4px}
+  .stat3 div{text-align:center;padding:0 8px}
+  .stat3 div + div{border-left:1px dashed var(--line)}
+  .stat3 b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .stat3 b.red{color:var(--neg)}
+  .stat3 small{font-size:12.5px;color:var(--text-2)}
+  .ov .kv{font-size:14px}
+  .ov .kv span{flex:none}
+  .ov .kv b,.ov .kv > .muted{margin-left:auto}
+  .ov .note{margin-top:0}
+  @media (max-width:1300px){.g2{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:1100px){.ov{grid-template-columns:minmax(0,1fr)}.phead{flex-wrap:wrap;gap:14px}.pid{flex-basis:100%;padding-bottom:0}.phead .acts{padding-bottom:0}.pmeta{padding-left:28px}}
+  @media (max-width:767px){.phead{flex-wrap:wrap;margin-top:-52px;padding:0 18px;gap:14px}.pav{width:104px;height:104px;font-size:34px}.pid{flex-basis:100%;padding-bottom:0}.phead .acts{padding-bottom:0}.pmeta{padding:14px 18px 0}.ptabs{padding:0 18px;gap:22px}.cover{height:130px}}
+  @media (max-width:767px){.tbl,.pad{padding-left:16px;padding-right:16px}.sec-h{flex-wrap:wrap}.sec-h .r{margin-left:0}.li{flex-wrap:wrap}.strip{flex-wrap:wrap}}
+  /* name starts 32px below the cover */
+  @media (min-width:1101px){.phead{align-items:flex-start}.pid{padding-top:82px;padding-bottom:0}.phead .acts{padding-top:82px;padding-bottom:0}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" class="on" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i><a href="people-v6.html" style="color:inherit;text-decoration:none">Artists and team</a> <i class="ti ti-chevron-right"></i><b id="crumb"></b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <section class="card hero" id="hero"></section>
+    <div id="sec"></div>
+    <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+  </div>
+</div>
+
+<script>
+{
+  const L = n => '₹' + n.toLocaleString('en-IN');
+  // Programs (from CLIENT-DATA.md): name, dates, status
+  const BLR = ['Chidambara Rahasyam, Bengaluru','Sat 3 Jan 2026','In progress'];
+  const MAL = ['Chidambara Rahasyam, Malaysia','31 Jan and 1 Feb 2026','Fully settled'];
+  const MAA = ['Sundara Hanuman, Chennai','Sun 24 Jan 2027','Planning'];
+  // Payment rows: [date, what, amount, proof, state: paid | due | later]
+  const paidFull = n => [['—','Full fee',n,'Not added','paid']];
+  const dueNow = n => [['Now','Fee, not paid yet',n,'','due']];
+  const later = n => [['after 24 Jan','Full fee',n,'','later']];
+  const PEOPLE = {
+    vinay:{name:'Vinay Varanasi',ini:'VV',photo:'vinay',col:'#7D9CF0',he:['he','his'],artist:true,team:'Admin',skill:'Storyteller',team_line:'also in the team, pays for things and is paid back',team_kv:'Pays for things and is paid back',phone:'98450 12345',pay:'UPI · vinay.varanasi@okhdfc',usual:50000,last:[60000,'Chennai'],
+      // program, dates, status, role, agreed, payments
+      prog:[
+        [...MAA,'Storyteller',60000,[['20 Nov 2026','Advance, by UPI',20000,'UPI screenshot · from Shuka money','paid'],['after 24 Jan','Rest of the fee',40000,'','later']]],
+        [...MAL,'Storyteller',50000,[['1 Feb 2026','Full fee, bank transfer',50000,'Bank slip · from Shuka money','paid']]],
+        [...BLR,'Storyteller',50000,[['20 Dec 2025','Advance, by UPI',25000,'UPI screenshot','paid'],['3 Jan 2026','Rest of the fee, cash',25000,'No proof','paid']]],
+      ],
+      // what, program, date, amount, state, note
+      reimb:[['Rehearsal lunch',BLR[0],'27 Dec 2025',4800,'owed'],['Generator',BLR[0],'3 Jan 2026',12000,'owed'],['Ambience and parking',BLR[0],'3 Jan 2026',4500,'paid','Paid back 3 Jan']],
+      tasks:[]},
+    chandana:{name:'Chandana',ini:'C',photo:'chandana',col:'#E9709E',he:['she','her'],artist:true,team:'Team',skill:'Shivakamasundari dancer',team_line:'also in the team: poster and promotion, food, travel and stay',team_kv:'Poster and promotion, food, travel and stay',last:[40000,'Bengaluru'],
+      prog:[[...BLR,'Shivakamasundari dancer',40000,paidFull(40000)]],
+      reimb:[['Props (black cloth, stands)',BLR[0],'—',9200,'owed'],['Rehearsal snacks',BLR[0],'20 Dec 2025',2400,'owed']],
+      // task, program, due, state: open | late | done
+      tasks:[['Design poster and start promotion',MAA[0],'15 Dec','open'],['Design poster and start promotion',BLR[0],'8 Dec 2025','done'],['Arrange food, travel and stay',BLR[0],'2 Jan 2026','done']]},
+    sindhuri:{name:'Sindhuri B Y',ini:'SB',photo:'sindhuri',col:'#B57AE8',he:['she','her'],artist:false,team:'Admin',skill:'Team · accounts',team_line:'pays, collects bills and settles',team_kv:'Pays, collects bills and settles',
+      prog:[],
+      work:[[...BLR,'Accounts: pays, collects bills, settles'],[...MAA,'Accounts: books lighting and sound, opens ticket sales, settles']],
+      reimb:[['Tea and water',BLR[0],'3 Jan 2026',2200,'paid','Paid back 5 Jan']],
+      tasks:[['Book lighting and sound',MAA[0],'5 days late, was due 25 Nov','late'],['Collect all bills after the show',BLR[0],'Late, was due 10 Jan · the videographer hasn’t sent a bill','late'],['Settle all payments and close the books',BLR[0],'After Tikkl pays','open'],['Open ticket sales on Tikkl',MAA[0],'20 Dec','open'],['Collect all bills after the show',MAA[0],'31 Jan','open'],['Settle all payments and close the books',MAA[0],'15 Feb','open'],['Open ticket sales on Tikkl',BLR[0],'5 Dec 2025','done'],['Book lighting and sound',BLR[0],'12 Dec 2025','done']]},
+    adamya:{name:'Adamya Ramanand',skill:'Mridangam',last:[40000,'Bengaluru'],
+      prog:[[...MAA,'Mridangam',45000,later(45000)],[...BLR,'Mridangam',40000,paidFull(40000)]]},
+    akash:{name:'Akash and Subramanya',skill:'Bhattru for rahasyam · paid as one',group:true,last:[10000,'Bengaluru'],
+      prog:[[...BLR,'Bhattru for rahasyam',10000,paidFull(10000)]]},
+    archana:{name:'Archana and Samanvi',skill:'Vocalists',group:true,last:null,lastNote:'First time with Shuka',
+      prog:[[...MAA,'Vocalists',45000,later(45000)]]},
+    'chandana-priya':{name:'Chandana Priya',skill:'Sita dancer',last:null,
+      prog:[[...MAA,'Sita dancer',40000,later(40000)]]},
+    janardhan:{name:'Janardhan',skill:'Violin',last:[40000,'Bengaluru'],
+      prog:[[...BLR,'Violin',40000,paidFull(40000)]],
+      hint:['Likely pick for Violin in Sundara Hanuman, Chennai','The role is still open, with ₹40,000 planned. Janardhan asked for ₹45,000 for Chennai.']},
+    nidhaga:{name:'Nidhaga Karunad',skill:'Nataraja dancer',last:[40000,'Bengaluru'],
+      prog:[[...BLR,'Nataraja dancer',40000,dueNow(40000)]]},
+    pathangi:{name:'Pathangi Brothers',skill:'Vocalists · paid as one',group:true,last:[40000,'Bengaluru'],
+      prog:[[...BLR,'Vocalists',40000,[['20 Dec 2025','Advance',20000,'Not added','paid'],['Now','Rest of the fee',20000,'','due']]]]},
+    samarth:{name:'Samarth S',skill:'Vyaghrapada',last:[15000,'Bengaluru'],
+      prog:[[...BLR,'Vyaghrapada',15000,dueNow(15000)]]},
+    sharath:{name:'Sharath',skill:'Patanjali and Nattuvangam · 2 roles',last:[20000,'Bengaluru, Nattuvangam'],
+      prog:[[...BLR,'Patanjali',15000,paidFull(15000)],[...BLR,'Nattuvangam',20000,paidFull(20000)]]},
+  };
+  const COL = ['#E9709E','#B57AE8','#7D9CF0','#E39B5B','#5BB5A2','#C77DD6'];
+  Object.keys(PEOPLE).forEach((k, i) => { const x = PEOPLE[k];
+    x.ini = x.ini || x.name.replace(/ and /,' ').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    x.photo = x.photo || k; x.col = x.col || COL[i % COL.length]; x.reimb = x.reimb || []; x.tasks = x.tasks || []; if (x.artist === undefined) x.artist = true; });
+
+  const q = new URLSearchParams(location.search);
+  const id = PEOPLE[q.get('id')] ? q.get('id') : 'vinay', p = PEOPLE[id];
+  let cur = q.get('s') || 'overview';
+  document.getElementById('crumb').textContent = p.name;
+  document.title = 'Shuka — ' + p.name;
+
+  // Pronouns: he / she from the client's wording; "they" for pairs; the first name otherwise.
+  const first = p.name.split(' ')[0];
+  const he = p.he ? p.he[0] : p.group ? 'they' : first, his = p.he ? p.he[1] : p.group ? 'their' : first + '’s';
+  const He = he[0].toUpperCase() + he.slice(1);
+  const sumP = (x, st) => x[5].filter(y => y[4] === st).reduce((a, y) => a + y[2], 0);
+  const A = p.prog.reduce((a, x) => a + x[4], 0);
+  const Pd = p.prog.reduce((a, x) => a + sumP(x, 'paid'), 0);
+  const Now = p.prog.reduce((a, x) => a + sumP(x, 'due'), 0);
+  const Later = p.prog.reduce((a, x) => a + sumP(x, 'later'), 0);
+  const Pn = A - Pd;
+  const ow = p.reimb.filter(r => r[4] === 'owed').reduce((a, r) => a + r[3], 0);
+  const progN = new Set([...p.prog.map(x => x[0]), ...(p.work || []).map(x => x[0])]).size;
+  const openT = p.tasks.filter(t => t[3] !== 'done'), lateT = p.tasks.filter(t => t[3] === 'late');
+  const stB = t => t === 'In progress' ? 'b-pos' : t === 'Planning' ? 'b-info' : 'b-grey';
+  const stBadge = t => `<span class="badge ${stB(t)}" style="vertical-align:1px">${t === 'Fully settled' ? '<i class="ti ti-lock" style="font-size:12px"></i>' : ''}${t}</span>`;
+  const blank = '<b class="muted" style="font-weight:500">Not added</b>';
+  const nowProg = p.prog.find(x => sumP(x, 'due'));
+
+  // ---- Hero ----
+  const tags = [p.artist ? '<span class="badge b-info">Artist</span>' : '', p.team ? '<span class="badge b-pos">Team</span>' : '',
+    Now ? `<span class="badge b-neg">${L(Now)} to pay</span>` : '', Later ? `<span class="badge b-grey">${L(Later)} later</span>` : '',
+    ow ? `<span class="badge b-warn">Pay back ${L(ow)}</span>` : '',
+    !Now && !Later && !ow ? `<span class="badge b-grey">${p.artist ? 'Paid up' : 'Nothing owed'}</span>` : ''].join('');
+  const mainAct = ow ? `<button class="btn dark"><i class="ti ti-arrow-back-up"></i>Pay back ${L(ow)}</button>` : Now ? `<button class="btn dark"><i class="ti ti-send"></i>Pay ${L(Now)}</button>` : '';
+  const role = `${p.skill}${p.team_line ? ' · ' + p.team_line : ''}`;
+  document.getElementById('hero').innerHTML = `<div class="cover"><button class="btn sm cbtn"><i class="ti ti-photo"></i>Change cover</button></div>
+    <div class="phead">${p.photo ? `<img class="pav" src="photos/people/${p.photo}.jpg" alt="${p.name}">` : `<span class="pav" style="background:${p.col}">${p.ini}</span>`}
+      <div class="pid"><h1>${p.name}</h1><p>${role}</p></div>
+      <div class="acts"><button class="btn"><i class="ti ti-pencil"></i>Edit</button>${mainAct}</div></div>
+    <div class="pmeta">${tags}<span class="sep"></span>
+      <span class="f"><i class="ti ti-phone"></i>${p.phone || 'No phone added'}</span>
+      <span class="f"><i class="ti ti-calendar-event"></i>${progN} ${progN === 1 ? 'program' : 'programs'}</span>
+      ${p.pay ? `<span class="f"><i class="ti ti-building-bank"></i>${p.pay.split(' · ')[0]}</span>` : ''}</div>
+    <nav class="ptabs" id="secnav"></nav>`;
+
+  // ---- Sections ----
+  const SECTIONS = [['overview','Overview','user']];
+  if (p.prog.length) SECTIONS.push(['fees','Programs and fees','masks-theater',p.prog.length]);
+  else if (p.work) SECTIONS.push(['fees','Programs','masks-theater',p.work.length]);
+  if (p.tasks.length) SECTIONS.push(['tasks','Tasks','checklist', lateT.length ? `<span class="n neg">${openT.length}</span>` : openT.length]);
+  if (p.reimb.length) SECTIONS.push(['reimb',`Paid from ${p.he ? his : 'own'} pocket`,'arrow-back-up', ow ? `<span class="n neg">${p.reimb.filter(r => r[4]==='owed').length}</span>` : '']);
+  const head = (t, d, r='') => `<div class="sec-h"><div><h2>${t}</h2><p>${d}</p></div><div class="r">${r}</div></div>`;
+  const kpi = (ic, label, val, badge='') => `<div class="card kpi"><div class="kpi-top"><span class="ic"><i class="ti ti-${ic}"></i></span></div><small>${label}</small><div class="v"><b>${val}</b>${badge}</div></div>`;
+  const strip = (ic, t, d, btns) => `<section class="card strip"><span class="si"><i class="ti ti-${ic}"></i></span><div class="bd"><b>${t}</b><span>${d}</span></div>${btns}</section>`;
+  const R = {};
+
+  R.overview = () => {
+    let k, s;
+    if (p.artist) {
+      k = `${kpi('file-text','Agreed',L(A),`<span class="badge b-grey">${progN} ${progN === 1 ? 'program' : 'programs'}</span>`)}${kpi('circle-check','Paid',L(Pd),Pd ? '' : '<span class="badge b-grey">nothing yet</span>')}${kpi('clock-dollar','Pending',L(Pn),Now ? `<span class="badge b-neg">${L(Now)} due now</span>` : Later ? '<span class="badge b-grey">after the Chennai show</span>' : '<span class="badge b-pos">paid up</span>')}`;
+    } else {
+      k = `${kpi('checklist','Open tasks',openT.length,lateT.length ? `<span class="badge b-neg">${lateT.length} late</span>` : '')}${kpi('calendar-event','Programs',progN,'')}${kpi('arrow-back-up','To pay back',L(ow),ow ? '' : '<span class="badge b-pos">nothing owed</span>')}`;
+    }
+    const nOw = p.reimb.filter(r => r[4]==='owed').length;
+    if (ow) s = strip('arrow-back-up', `Pay back ${L(ow)}`, `For ${nOw} Bengaluru ${nOw === 1 ? 'bill' : 'bills'} ${he} paid from ${his} pocket`, `<button class="btn sm" data-go="reimb">View</button><button class="btn sm dark">Pay back ${L(ow)}</button>`);
+    else if (Now) { const adv = sumP(nowProg, 'paid');
+      s = strip('send', `Pay ${L(Now)} for ${nowProg[0]}`, `${nowProg[3]} · the show was on ${nowProg[1]}${adv ? ` · ${L(adv)} advance already paid` : ''}`, '<button class="btn sm dark">Mark paid</button>'); }
+    else if (lateT.length) s = strip('alert-triangle', `${lateT[0][0]} is late`, `${lateT[0][1]} · ${lateT[0][2]}`, '<button class="btn sm" data-go="tasks">View tasks</button>');
+    else if (p.hint) s = strip('music', p.hint[0], p.hint[1], '<a class="btn sm" href="program-workspace-v6.html?p=sh-maa" style="text-decoration:none">Open program</a>');
+    else if (Later) s = strip('calendar-time', `${L(Later)} due after the Chennai show`, `Fee agreed for Sundara Hanuman, Chennai on Sun 24 Jan 2027. Nothing is due now.`, '');
+    else s = strip('circle-check', 'All fees paid', `Nothing is owed to ${p.he || p.group ? (p.group ? 'them' : (he === 'he' ? 'him' : 'her')) : first} right now.`, '');
+    if (p.hint && (ow || Now)) s += strip('music', p.hint[0], p.hint[1], '');
+    const st = p.artist ? [[L(A),'Agreed'],[L(Pd),'Paid'],[L(Pn),'Pending',Now]] : [[openT.length,'Open tasks',lateT.length],[progN,progN === 1 ? 'Program' : 'Programs'],[L(ow),'To pay back',ow]];
+    const rows = p.prog.length ? p.prog.map(x => { const paid = sumP(x,'paid'), due = sumP(x,'due'), full = paid >= x[4];
+        return `<tr><td><b>${x[0]}</b><div style="font-size:12.5px;color:var(--text-3)">${x[1]}</div></td><td>${x[3]}</td><td class="num"><b>${L(x[4])}</b></td><td>${full ? '<span class="badge b-pos">Paid</span>' : paid ? `<span class="badge b-warn">${L(paid)} advance</span>` : due ? '<span class="badge b-neg">To pay</span>' : '<span class="badge b-grey">Later</span>'}</td></tr>`; }).join('')
+      : (p.work || []).map(w => `<tr><td><b>${w[0]}</b><div style="font-size:12.5px;color:var(--text-3)">${w[1]}</div></td><td colspan="2">${w[3]}</td><td>${stBadge(w[2])}</td></tr>`).join('');
+    const tk = [...lateT, ...p.tasks.filter(t => t[3]==='open' && !lateT.includes(t))].slice(0,4);
+    return `<section class="ov">
+      <div class="col">
+        <div class="card"><div class="stat3">${st.map(x => `<div><b class="${x[2] ? 'red' : ''}">${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div></div>
+        <div class="card"><div class="card-h"><div><h2>About</h2><p>Click any detail to change it. Only the name is needed.</p></div></div><div class="pad">
+          <div class="kv"><i class="ti ti-phone"></i><span>Phone</span>${p.phone ? `<b>${p.phone}</b>` : blank}</div>
+          <div class="kv"><i class="ti ti-mail"></i><span>Email</span>${blank}</div>
+          <div class="kv"><i class="ti ti-map-pin"></i><span>City</span>${blank}</div>
+          ${p.team ? `<div class="kv"><i class="ti ti-shield-check"></i><span>Signs in as</span><b>${p.team}</b></div>` : `<div class="kv"><i class="ti ti-user-off"></i><span>Signs in</span><b class="muted" style="font-weight:500">No, artists don’t</b></div>`}</div></div>
+        <div class="card"><div class="card-h"><div><h2>Payment details</h2><p><i class="ti ti-lock" style="font-size:13px"></i> Only Admins can see these</p></div><div class="r"><button class="btn sm"><i class="ti ti-pencil"></i>Edit</button></div></div><div class="pad">
+          <div class="kv"><i class="ti ti-building-bank"></i><span>Pay by</span>${p.pay ? `<b>${p.pay}</b>` : blank}</div>
+          ${p.artist ? `<div class="kv"><i class="ti ti-currency-rupee"></i><span>Usual fee</span>${p.usual ? `<b>${L(p.usual)} <span class="muted" style="font-weight:400;font-size:12.5px">· a hint</span></b>` : blank}</div>
+          <div class="kv"><i class="ti ti-history"></i><span>Last fee</span>${p.last ? `<b>${L(p.last[0])} <span class="muted" style="font-weight:400;font-size:12.5px">· ${p.last[1]}</span></b>` : p.lastNote ? `<b class="muted" style="font-weight:500">${p.lastNote}</b>` : blank}</div>`
+          : `<div class="kv"><i class="ti ti-currency-rupee"></i><span>Fees</span><b class="muted" style="font-weight:500">Works without a fee</b></div>`}</div></div>
+      </div>
+      <div class="col">
+        ${s}
+        ${rows ? `<div class="card"><div class="card-h"><div><h2>Programs</h2><p>${p.prog.length ? 'The fee is agreed for each program, so it changes.' : 'What ' + he + ' does in each program.'}</p></div><div class="r"><button class="go" data-go="fees" aria-label="All programs"><i class="ti ti-arrow-up-right"></i></button></div></div>
+          <div class="tbl tw"><table class="table"><thead><tr><th>Program</th><th>${p.prog.length ? 'Role' : 'Work'}</th><th class="num">${p.prog.length ? 'Fee' : ''}</th><th>State</th></tr></thead><tbody>${rows}</tbody></table></div></div>` : ''}
+        ${tk.length ? `<div class="card"><div class="card-h"><div><h2>Open tasks</h2><p>${openT.length} open${lateT.length ? ', ' + lateT.length + ' late' : ''}</p></div><div class="r"><button class="go" data-go="tasks" aria-label="All tasks"><i class="ti ti-arrow-up-right"></i></button></div></div><div class="pad">
+          ${tk.map(t => `<div class="li"><span class="chk"></span><div class="bd"><b>${t[0]}</b><span class="s">${t[1]}</span></div><span class="s" style="font-size:13px;color:${lateT.includes(t) ? 'var(--neg)' : 'var(--text-2)'}">${t[2]}</span></div>`).join('')}</div></div>` : ''}
+        <div class="note"><i class="ti ti-${Pd || p.reimb.length ? 'lock' : 'info-circle'}"></i><span>${Pd || p.reimb.length
+        ? `<b>${first === 'Akash' || p.group ? p.name : first} can’t be deleted:</b> ${p.group ? 'they have' : he === first ? 'there are' : he + ' has'} payments in ${new Set([...p.prog.filter(x => sumP(x,'paid')).map(x => x[0]), ...p.reimb.map(r => r[1])]).size} ${new Set([...p.prog.filter(x => sumP(x,'paid')).map(x => x[0]), ...p.reimb.map(r => r[1])]).size === 1 ? 'program' : 'programs'}.`
+        : `A fee is agreed for each program. The last fee is only a hint. Any payment below the agreed fee counts as an advance.`}</span></div>
+      </div>
+    </section>`;
+  };
+
+  R.fees = () => {
+    if (!p.prog.length) return `${head('Programs', `${progN} programs. Team members work without a fee.`)}
+      <section class="card"><div class="tbl tw"><table class="table"><thead><tr><th>Program</th><th>Dates</th><th>What ${he} does</th><th>Status</th></tr></thead><tbody>
+      ${p.work.map(w => `<tr><td><b>${w[0]}</b></td><td>${w[1]}</td><td>${w[3]}</td><td>${stBadge(w[2])}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return `${head('Programs', 'The fee is agreed for each program, so it changes.', '<button class="btn dark"><i class="ti ti-plus"></i>Record payment</button>')}
+      ${p.prog.map(x => { const paid = sumP(x, 'paid'), due = sumP(x, 'due'), full = paid >= x[4];
+        const badge = full ? '<span class="badge b-pos">Paid</span>' : paid ? `<span class="badge b-warn">${L(paid)} advance</span>` : due ? '<span class="badge b-neg">To pay</span>' : '<span class="badge b-grey">Later</span>';
+        return `<section class="card" style="margin-bottom:20px"><div class="card-h"><div><h2>${x[0]}</h2><p>${x[1]} · ${stBadge(x[2])}</p></div>
+          <div class="r" style="display:flex;align-items:center;gap:12px"><span style="font-size:14px;color:var(--text-2)">${x[3]}</span><b style="font-size:18px;color:var(--ink)">${L(x[4])}</b>${badge}${due ? '<button class="btn sm dark">Pay</button>' : ''}</div></div>
+          <div class="tbl tw"><table class="table"><thead><tr><th>Date</th><th>Payment</th><th class="num">Amount</th><th>Proof</th></tr></thead><tbody>
+          ${x[5].map(y => `<tr><td${y[4]==='due' ? ' class="red"' : ''}>${y[0] === '—' ? '<span class="muted">—</span>' : y[0]}</td><td><b>${y[1]}</b></td><td class="num"><b class="${y[4]==='later' ? 'muted' : y[4]==='due' ? 'red' : ''}">${L(y[2])}</b></td><td style="font-size:13px">${y[4]==='later' ? '<span class="badge b-grey">Later</span>' : y[4]==='due' ? '<span class="badge b-neg">To pay</span>' : y[3]==='No proof' ? '<span class="badge b-warn">No proof</span>' : y[3]==='Not added' ? '<span class="muted">Not added</span>' : `<i class="ti ti-paperclip" style="color:var(--info)"></i> ${y[3]}`}</td></tr>`).join('')}
+          </tbody></table></div></section>`; }).join('')}
+      <div class="note"><i class="ti ti-info-circle"></i><span>Agreed <b>${L(A)}</b> − paid <b>${L(Pd)}</b> = pending <b>${L(Pn)}</b>.${Now ? ` ${L(Now)} is due now for Chidambara Rahasyam, Bengaluru.` : ''}${Later ? ` ${L(Later)} is due after the Chennai show on 24 Jan.` : ''}</span></div>`;
+  };
+
+  R.tasks = () => `${head('Tasks', `${openT.length} open${lateT.length ? `, ${lateT.length} late` : ''}. Done tasks stay at the bottom.`, '<button class="btn dark"><i class="ti ti-plus"></i>Add task</button>')}
+    <section class="card"><div class="pad" style="padding-top:12px">${[...lateT, ...p.tasks.filter(t => t[3]==='open'), ...p.tasks.filter(t => t[3]==='done')].map(t => `<div class="li${t[3]==='done' ? ' done' : ''}"><span class="chk${t[3]==='done' ? ' on' : ''}">${t[3]==='done' ? '<i class="ti ti-check"></i>' : ''}</span><div class="bd"><b>${t[0]}</b><span class="s">${t[1]}</span></div><span class="due${t[3]==='late' ? ' late' : ''}">${t[3]==='done' ? 'Done · ' + t[2] : t[2]}</span></div>`).join('')}</div></section>`;
+
+  R.reimb = () => `${head(`Paid from ${p.he ? his : 'own'} pocket`, `Bills ${he} paid for Shuka. Each becomes a pay back line under ${p.he ? (he === 'he' ? 'his' : 'her') : 'the'} name, counted once.`, '<button class="btn dark"><i class="ti ti-plus"></i>Add expense</button>')}
+    <section class="card"><div class="tbl tw"><table class="table"><thead><tr><th>Date</th><th>Expense</th><th>Program</th><th class="num">Amount</th><th>Status</th><th></th><th class="mc"></th></tr></thead><tbody>
+    ${p.reimb.map(r => `<tr><td>${r[2] === '—' ? '<span class="muted">—</span>' : r[2]}</td><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num"><b>${L(r[3])}</b></td><td>${r[4]==='owed' ? '<span class="badge b-warn">To pay back</span>' : `<span class="badge b-pos">${r[5]}</span>`}</td><td style="text-align:right">${r[4]==='owed' ? `<button class="btn sm dark">Pay back ${L(r[3])}</button>` : ''}</td><td class="mc"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`).join('')}
+    <tr><td colspan="3"><b>Still to pay back</b></td><td class="num"><b class="${ow ? 'red' : 'muted'}">${L(ow)}</b></td><td colspan="3"></td></tr>
+    </tbody></table></div></section>`;
+
+  const nav = document.getElementById('secnav'), sec = document.getElementById('sec');
+  function draw() {
+    if (!R[cur] || !SECTIONS.some(x => x[0] === cur)) cur = 'overview';
+    nav.innerHTML = SECTIONS.map(([k,t,ic,n]) => `<button class="${k===cur?'on':''}" data-k="${k}"><i class="ti ti-${ic}" style="font-size:17px"></i>${t}${n===''||n===0||n===undefined?'':String(n).startsWith('<')?n:`<span class="n">${n}</span>`}</button>`).join('');
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; history.replaceState(null,'',`?id=${id}&s=${cur}`); draw(); });
+    sec.innerHTML = R[cur]();
+    sec.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { cur = b.dataset.go; history.replaceState(null,'',`?id=${id}&s=${cur}`); draw(); });
+  }
+  draw();
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+</body>
+</html>

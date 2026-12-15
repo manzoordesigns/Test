@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuka — Settings (v6)</title>
+<meta name="claude:search" content="Shuka's Settings screen in the minimal soft-glass theme: workspace details, program defaults (code format, cities, starter tasks), finance defaults (cost line groups, house rules, money in, paying people, who paid, settling), team access with roles, and help and about with backups.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shuka-ui.css">
+<style>
+  /* Page layout only. Follows IA-v1 › Settings: Workspace details · Program defaults · Finance defaults · Team access · Help and about. */
+  .set{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+  .snav{padding:10px;position:sticky;top:104px}
+  .snav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 14px;border-radius:14px;font:500 14.5px 'Figtree';color:var(--text-2);cursor:pointer;text-align:left}
+  .snav button i{font-size:19px}
+  .snav button:hover{color:var(--ink);background:rgba(255,255,255,.6)}
+  .snav button.on{background:var(--ink);color:#fff}
+  .snav .sep{height:1px;background:var(--line);margin:8px 6px}
+  .stack{display:flex;flex-direction:column;gap:20px}
+  .pad{padding:6px 24px 22px}
+  .g2f{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  .g3f{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 18px}
+  .select{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:16px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);font:500 15px 'Figtree';color:var(--ink);cursor:pointer}
+  .select i{font-size:19px;color:var(--text-3)}
+  .select .chev{margin-left:auto}
+  .opt{display:flex;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+  .opt:last-child{border-bottom:0}
+  .opt .bd{flex:1}
+  .opt b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+  .opt span{font-size:13px;color:var(--text-2)}
+  .opt .val{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .logo-up{display:flex;align-items:center;gap:16px}
+  .logo-up .lg{width:64px;height:64px;border-radius:18px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
+  .logo-up .lg .bird{transform:scale(1.2)}
+  .codeprev{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--sunk);margin-top:16px}
+  .codeprev i{font-size:22px;color:var(--text-2)}
+  .codeprev small{display:block;font-size:12.5px;color:var(--text-2)}
+  .codeprev b{font-size:17px;letter-spacing:.04em;color:var(--ink)}
+  .codeprev .parts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .tbl{padding:0 24px 16px}
+  .table td b{color:var(--ink);font-weight:600}
+  .table td.num,.table th.num{text-align:right}
+  .mono{font-weight:600;letter-spacing:.08em;color:var(--ink)}
+  .drag{color:var(--text-3);cursor:grab;font-size:18px}
+  .addrow{display:flex;align-items:center;gap:8px;padding:12px 0 0;font-size:14px;font-weight:500;color:var(--text-2);cursor:pointer;border:0;background:none}
+  .addrow i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--ink)}
+  .who{display:flex;align-items:center;gap:12px}
+  .who .av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .tw{overflow-x:auto}
+  .tw .table{min-width:520px}
+  .who b{display:block}
+  .who span{font-size:12.5px;color:var(--text-3)}
+  .perm td,.perm th{text-align:center}
+  .perm td:first-child,.perm th:first-child{text-align:left}
+  .yes{color:var(--pos);font-size:18px}.no{color:#C9CAD3;font-size:18px}
+  .savebar{position:sticky;bottom:16px;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 20px;border-radius:var(--r-pill);background:rgba(22,22,28,.92);color:#fff;backdrop-filter:blur(12px);box-shadow:0 20px 40px -20px rgba(0,0,0,.5);margin-top:20px}
+  .savebar span{flex:1;font-size:14px;color:#D9D9E2}
+  .savebar .btn{height:40px}
+  .savebar .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .savebar .btn.light{background:#fff;color:var(--ink)}
+  .help{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .help a{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:20px;background:var(--card-solid);box-shadow:0 0 0 1px var(--line);text-decoration:none;color:var(--text-2);font-size:13px}
+  .help a i{font-size:22px;color:var(--ink);margin-bottom:6px}
+  .help a b{color:var(--ink);font-size:15px}
+  kbd.k{display:inline-block;min-width:26px;padding:3px 8px;border-radius:8px;background:var(--sunk);font:600 12.5px 'Figtree';color:var(--ink);text-align:center;box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+  .note{display:flex;gap:12px;padding:16px 18px;border-radius:18px;background:var(--sunk);font-size:13.5px;color:var(--text-2)}
+  .note i{font-size:20px}
+  .note b{color:var(--ink)}
+  .scrim{position:fixed;inset:0;background:rgba(22,22,30,.38);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50}
+  .scrim.show{display:flex}
+  .modal{width:520px;max-width:calc(100vw - 32px);background:var(--card-solid);border-radius:28px;box-shadow:0 40px 90px -30px rgba(20,20,50,.5);overflow:hidden}
+  .modal .mh{display:flex;align-items:flex-start;gap:12px;padding:24px 26px 6px}
+  .modal .mh h2{font-size:22px;font-weight:700;color:var(--ink)}
+  .modal .mh p{font-size:14px;color:var(--text-2);margin-top:2px}
+  .modal .mh .x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk);font-size:18px;cursor:pointer;display:grid;place-items:center;flex:none}
+  .modal .mb{padding:18px 26px;display:flex;flex-direction:column;gap:14px}
+  .modal .mf{display:flex;align-items:center;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line)}
+  .modal .mf span{flex:1;font-size:12.5px;color:var(--text-3)}
+  .roles3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .roles3 .choice{padding:12px 14px;align-items:center}
+  .roles3 b{display:block;font-size:14px;color:var(--ink)}
+  .roles3 span{font-size:12px;color:var(--text-2)}
+  .foot{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1180px){.set{grid-template-columns:minmax(0,1fr)}.snav{position:static;display:flex;overflow-x:auto;gap:4px}.snav button{width:auto;white-space:nowrap}.snav .sep{display:none}.help{grid-template-columns:1fr 1fr}}
+  @media (max-width:767px){.g2f,.g3f,.roles3,.help{grid-template-columns:minmax(0,1fr)}.tbl,.pad{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="rail">
+    <div class="logo"><span class="bird"></span></div>
+    <nav class="pillbar">
+      <a href="today-v6.html" data-tip="Dashboard"><i class="ti ti-layout-grid"></i></a>
+      <a href="programs-v6.html" data-tip="Programs"><i class="ti ti-calendar-event"></i></a>
+      <a href="productions-v6.html" data-tip="Productions"><i class="ti ti-masks-theater"></i></a>
+      <a href="people-v6.html" data-tip="Artists and team"><i class="ti ti-users"></i></a>
+      <a href="bills-v6.html" data-tip="Bills to sort"><i class="ti ti-inbox"></i><span class="dot">5</span></a>
+      <a href="finances-v6.html" data-tip="Finances"><i class="ti ti-wallet"></i></a>
+      <a href="settings-v6.html" class="on" data-tip="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumbs">Shuka <i class="ti ti-chevron-right"></i>Settings <i class="ti ti-chevron-right"></i><b id="crumb"></b></div>
+    <div class="search"><i class="ti ti-search"></i>Search programs, people, bills…<kbd>⌘ K</kbd></div>
+    <a class="circle" href="notifications-v6.html" aria-label="Notifications"><i class="ti ti-bell"></i><span class="ping"></span></a>
+    <div class="user"><img class="av" src="photos/people/sindhuri.jpg" alt="Sindhuri B Y"><div><b>Sindhuri B Y</b><span>Admin · accounts</span></div></div>
+  </header>
+
+  <div class="content">
+    <div class="head">
+      <div>
+        <h1>Settings</h1>
+        <p>How Shuka is set up. Changes here apply to new programs; programs already created keep their own setup.</p>
+      </div>
+    </div>
+
+    <div class="set">
+      <nav class="card snav" id="snav"></nav>
+      <div>
+        <div class="stack" id="view"></div>
+        <div class="savebar" id="savebar" style="display:none"><span><i class="ti ti-point-filled" style="color:#F5B85C"></i> You have unsaved changes</span><button class="btn sm ghost" id="discard">Discard</button><button class="btn sm light" id="save"><i class="ti ti-check"></i>Save changes</button></div>
+        <p class="foot">Sample data for design review, as of Mon 30 Nov 2026.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Invite -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-labelledby="mt">
+    <div class="mh"><div><h2 id="mt">Invite someone</h2><p>They’ll get an email link to sign in to Shuka.</p></div><button class="x" data-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+    <div class="mb">
+      <div class="field"><label>Pick from Artists and team</label><div class="select"><i class="ti ti-user"></i>Choose a person<i class="ti ti-chevron-down chev"></i></div><span class="hint">Only people in the team sign in. Artists don’t.</span></div>
+      <div class="field"><label>Email</label><div class="input"><i class="ti ti-mail"></i><input value="" placeholder="name@email.com"></div></div>
+      <div class="field"><label>Access</label><div class="roles3" id="r3">
+        <div class="choice" data-r><span class="radio"></span><div><b>Admin</b><span>Everything</span></div></div>
+        <div class="choice on" data-r><span class="radio"></span><div><b>Team</b><span>Day-to-day work</span></div></div>
+        <div class="choice" data-r><span class="radio"></span><div><b>View only</b><span>Can look, not change</span></div></div>
+      </div></div>
+    </div>
+    <div class="mf"><span>You can change access later.</span><button class="btn" data-close>Cancel</button><button class="btn dark" data-close><i class="ti ti-send"></i>Send invite</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const SECS = [['workspace','Workspace details','building-community'],['program','Program defaults','calendar-event'],['finance','Finance defaults','wallet'],['team','Team access','user-shield'],['help','Help and about','help-circle']];
+  const q = new URLSearchParams(location.search);
+  let sec = q.get('s') || 'workspace', dirty = q.get('dirty') === '1';
+
+  const card = (h, p, body, r) => `<section class="card"><div class="card-h"><div><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>${r?`<div class="r">${r}</div>`:''}</div><div class="pad">${body}</div></section>`;
+  const field = (l, v, i, opt, hint, ph, suf) => `<div class="field"><label>${l}${opt?'<em>optional</em>':''}</label><div class="input">${i?`<i class="ti ti-${i}"></i>`:''}<input value="${v}" placeholder="${ph||''}">${suf?`<span class="suffix">${suf}</span>`:''}</div>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+  const sel = (l, v, i, hint) => `<div class="field"><label>${l}</label><div class="select" data-sel="${l}" tabindex="0" role="button" aria-haspopup="listbox">${i?`<i class="ti ti-${i}"></i>`:''}<span class="sv">${v}</span><i class="ti ti-chevron-down chev"></i></div>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+  const opt = (t, d, right) => `<div class="opt"><div class="bd"><b>${t}</b><span>${d}</span></div>${right}</div>`;
+  const sw = (on, label) => `<button class="switch ${on?'on':''}" aria-label="${label}"></button>`;
+
+  const V = {};
+  V.workspace = () => [
+    card('Collective', 'Shown on reports, exports and the sign-in page.', `
+      <div class="logo-up" style="margin-bottom:20px"><span class="logo" style="width:64px;height:64px;box-shadow:0 0 0 1px var(--line)"><span class="bird"></span></span><div><b style="color:var(--ink)">Logo</b><div style="font-size:13px;color:var(--text-2)">Square image, at least 256 px</div></div><button class="btn sm" style="margin-left:auto"><i class="ti ti-upload"></i>Replace</button></div>
+      <div class="g2f">
+        ${field('Name','Shuka','building-community')}${field('Short code','SHK','hash',false,'Starts every program code.')}
+        ${field('City','Bengaluru','map-pin')}${field('Website','','world',true,'','Not added')}
+        ${field('Email','','mail',true,'','Not added')}${field('Phone','','phone',true,'','Not added')}
+      </div>`),
+    card('Year and money', 'Used for totals, reports and the year picker at the top.', `
+      <div class="g3f">${sel('Year runs','January to December','calendar','Shuka counts by calendar year, e.g. “Programs held in 2026”.')}${sel('Currency','Indian rupee (₹)','currency-rupee')}${sel('Number style','12,34,567 (lakh)','123')}</div>`),
+    card('Address for reports', 'Optional. Printed on exports.', `<div class="g2f">${field('Address','','map',true,'','Not added')}${field('PIN code','','mailbox',true,'','Not added')}</div>`),
+  ].join('');
+
+  V.program = () => {
+    const CITIES = [['Bengaluru','BLR',1],['Chennai','MAA',1],['Mysuru','MYS',1]];
+    const TASKS = [['Confirm venue and date','8 weeks before','Vinay'],['Agree artist fees','5 weeks before','Vinay'],['Open ticket sales on Tikkl','4 weeks before','Sindhuri'],['Design poster and start promotion','4 weeks before','Chandana'],['Book lighting and sound','3 weeks before','Sindhuri'],['Arrange food, travel and stay','1 week before','Chandana'],['Collect all bills after the show','1 week after','Sindhuri'],['Settle all payments and close the books','4 weeks after','Sindhuri']];
+    return [
+      card('Program code', 'Every program gets one automatically. It can’t be changed once a program is created.', `
+        <div class="g3f">${sel('Order','SHK · Production · City · Date · No.','arrows-sort')}${sel('Date style','YYMMDD','calendar')}${sel('Separator','Hyphen  –','minus')}</div>
+        <div class="codeprev"><i class="ti ti-hash"></i><div><small>Example</small><b>SHK-CR-BLR-260103-01</b></div><div class="parts"><span class="badge b-grey">SHK</span><span class="badge b-grey">CR</span><span class="badge b-grey">BLR</span><span class="badge b-grey">260103</span><span class="badge b-grey">01</span></div></div>
+        <p class="hint" style="margin-top:10px;font-size:13px;color:var(--text-2)">Shuka · production · city code · show date (YYMMDD) · running number. Chidambara Rahasyam, Bengaluru on Sat 3 Jan 2026 was the first.</p>`),
+      card('When a program is created', '', `
+        ${opt('Start from','What New program picks first. You can change it each time. Bills, payments and money received are never copied.','<span class="seg-like"><span class="badge b-info">The program you came from</span></span>')}
+        ${opt('Starting status','New programs begin here.','<span class="badge b-grey">Planning</span>')}
+        ${opt('Remind the owner before a task is due','Shows on the Dashboard and in Notifications.','<span class="val">2 days before</span>'+sw(true,'Task reminders'))}
+        ${opt('Open on Artists and roles after creating','So fees get confirmed first.',sw(true,'Open on Artists and roles'))}`),
+      card('Starter tasks', 'Added to every new program. Dates move with the show date.', `
+        <div class="tw"><table class="table"><thead><tr><th></th><th>Task</th><th>When</th><th>Usually done by</th><th></th></tr></thead><tbody>
+        ${TASKS.map(t => `<tr><td style="width:30px"><i class="ti ti-grip-vertical drag"></i></td><td><b>${t[0]}</b></td><td>${t[1]}</td><td><div class="who"><img class="av" style="width:28px;height:28px" src="photos/people/${t[2].toLowerCase()}.jpg" alt=""><span style="font-size:14px;color:var(--text)">${t[2]}</span></div></td><td style="text-align:right"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`).join('')}
+        </tbody></table></div><button class="addrow"><i class="ti ti-plus"></i>Add starter task</button>`),
+      card('Cities and codes', 'The three letters used in program codes. Malaysia has no code yet, so it isn’t used in codes.', `
+        <div class="tw"><table class="table"><thead><tr><th>City</th><th>Code</th><th class="num">Programs</th><th></th></tr></thead><tbody>
+        ${CITIES.map(c => `<tr><td><b>${c[0]}</b></td><td><span class="mono">${c[1]}</span></td><td class="num">${c[2]}</td><td style="text-align:right"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`).join('')}
+        </tbody></table></div><button class="addrow"><i class="ti ti-plus"></i>Add city</button>`, '<span class="badge b-grey">3 cities</span>'),
+    ].join('');
+  };
+
+  V.finance = () => {
+    const COSTS = [['Artist fees','Fees agreed per program, one line per role'],['Venue and generator','Venue, generator, ambience and parking'],['Lighting, sound and photos','Lighting artist, lighting rental, sound engineer, sound rental, photographer, videographer'],['Promotion and props','Promotion and poster making, props'],['Food and the rest','Food and snacks, security, waste management']];
+    const SRC = [['Ticket sales via Tikkl','Tikkl pays the ticket money to Shuka after sales.',true],['Grants','For example the TFA, Malaysia grant.',true],['Sponsors','Money from a company or patron for a program.',true]];
+    const pct = (l, v, hint) => `<div class="field"><label>${l}</label><div class="input" style="max-width:180px"><input value="${v}" style="min-width:0;width:100%"><span class="suffix">% of costs</span></div>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+    return [
+      card('Cost line groups', 'Costs and budgets are grouped under these. Each production keeps its own usual lines and amounts.', `
+        <div class="tw"><table class="table"><thead><tr><th></th><th>Group</th><th>Cost lines in it</th><th></th></tr></thead><tbody>
+        ${COSTS.map(c => `<tr><td style="width:30px"><i class="ti ti-grip-vertical drag"></i></td><td><b>${c[0]}</b></td><td>${c[1]}</td><td style="text-align:right;width:40px"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`).join('')}
+        </tbody></table></div><button class="addrow"><i class="ti ti-plus"></i>Add group</button>`),
+      card('House rules', 'Added to every program’s budget automatically. You can change the percentages.', `
+        <div class="g2f">${pct('Shuka ideation','10','Goes to the Shuka fund when a program is settled.')}${pct('Miscellaneous kept aside','10','Not spent; only real bills count.')}</div>
+        <div class="note" style="margin-top:16px"><i class="ti ti-info-circle"></i><span>For example, Chidambara Rahasyam, Bengaluru: costs <b>₹5,67,600</b>, so Shuka ideation is <b>₹56,760</b>. A program can also have its ideation typed in by hand, as Malaysia did (₹80,000).</span></div>`),
+      card('Money in', 'Where program money comes from.', `
+        ${SRC.map(s => opt(s[0], s[1], sw(s[2], s[0]))).join('')}
+        <button class="addrow"><i class="ti ti-plus"></i>Add source</button>`),
+      card('Paying people', '', `
+        ${opt('A fee is agreed for each program','Set on the program, role by role.','<span class="badge b-grey">Always</span>')}
+        ${opt('Show the last fee as a hint','When adding an artist to a new program. It’s only a suggestion.',sw(true,'Show last fee'))}
+        ${opt('Advances','Any payment below the agreed fee counts as an advance. Nobody needs to type “advance”.','<span class="badge b-grey">Automatic</span>')}
+        ${opt('Proof on payments','Ask for a UPI screenshot or a bank slip. “No proof” is allowed.','<span class="val">UPI screenshot · Bank slip · No proof</span>')}
+        ${opt('Only Admins see payment details','UPI IDs and bank accounts.',sw(true,'Admins only'))}`),
+      card('Who paid a cost', 'Asked on every bill.', `
+        ${opt('Shuka money','Paid straight from Shuka.','<span class="badge b-info">Default</span>')}
+        ${opt('A team member’s pocket','Vinay, Sindhuri, Chandana or someone else. It becomes a pay back line under their name, one line per person.',sw(true,'Pocket payments'))}
+        ${opt('No pay back','The person gives it to Shuka.',sw(true,'No pay back'))}`),
+      card('Settling programs', '', `
+        ${opt('Move the surplus and Shuka ideation into the Shuka fund','When a program is settled.',sw(true,'Move surplus'))}
+        ${opt('Take a loss from the Shuka fund','When a program ends below zero. Fund entries can be negative.',sw(true,'Take losses'))}
+        ${opt('Settling opens when everything is in and paid','All money received and everything to pay is paid.','<span class="badge b-grey">Always</span>')}
+        ${opt('Lock figures after settling','No new bills, payments or changes.',sw(true,'Lock settled'))}`),
+    ].join('');
+  };
+
+  V.team = () => {
+    const P = [['sindhuri','Sindhuri B Y','Team · accounts','Admin','Signed in now'],['vinay','Vinay Varanasi','Storyteller · team','Admin',''],['chandana','Chandana','Shivakamasundari dancer · team','Team','']];
+    const Y = '<i class="ti ti-circle-check-filled yes"></i>', N = '<i class="ti ti-minus no"></i>';
+    return [
+      card('People who can sign in', 'Only the team needs access. Artists don’t sign in.', `
+        <div class="tw"><table class="table"><thead><tr><th>Person</th><th>Access</th><th></th></tr></thead><tbody>
+        ${P.map(p => `<tr><td><div class="who"><img class="av" src="photos/people/${p[0]}.jpg" alt=""><div><b>${p[1]}</b><span>${p[2]}${p[4]?' · '+p[4]:''}</span></div></div></td>
+          <td><span class="badge ${p[3]==='Admin'?'b-info':'b-grey'}">${p[3]}</span></td>
+          <td style="text-align:right"><span class="more"><i class="ti ti-dots-vertical"></i></span></td></tr>`).join('')}
+        </tbody></table></div>`, '<button class="btn sm dark" data-invite><i class="ti ti-user-plus"></i>Invite</button>'),
+      card('What each access level can do', '', `
+        <div class="tw"><table class="table perm"><thead><tr><th></th><th>Admin</th><th>Team</th><th>View only</th></tr></thead><tbody>
+        ${[['See programs, tasks and budgets',Y,Y,Y],['Add tasks, upload and sort bills',Y,Y,N],['Record money in and out',Y,Y,N],['See payment details (UPI, bank)',Y,N,N],['Settle programs and use the Shuka fund',Y,N,N],['Change settings and invite people',Y,N,N]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}
+        </tbody></table></div>`),
+      `<div class="note"><i class="ti ti-shield-lock"></i><span>Shuka always keeps at least <b>one Admin</b>. Removing someone’s access keeps everything they recorded. A person can’t be deleted while they have payments.</span></div>`,
+    ].join('');
+  };
+
+  V.help = () => [
+    `<div class="help">
+      <a href="#"><i class="ti ti-book-2"></i><b>Getting started</b>Create a production, then your first program.</a>
+      <a href="#"><i class="ti ti-receipt"></i><b>Sorting bills</b>From phone photo to a filed cost.</a>
+      <a href="#"><i class="ti ti-circle-check"></i><b>Settling a program</b>What it does and when to do it.</a>
+    </div>`,
+    card('Keyboard shortcuts', 'For the desktop app.', `
+      ${opt('Search anything','Programs, people and bills','<kbd class="k">⌘</kbd> <kbd class="k">K</kbd>')}
+      ${opt('New program','From any screen','<kbd class="k">N</kbd>')}
+      ${opt('Record money','Receipt or payment','<kbd class="k">M</kbd>')}
+      ${opt('Save and next bill','In Bills to sort','<kbd class="k">Enter</kbd>')}`),
+    card('Get in touch', '', `
+      ${opt('Report a problem','Tell us what happened, with a screenshot if you can.','<button class="btn sm"><i class="ti ti-message-report"></i>Report</button>')}
+      ${opt('Suggest an improvement','We read every one.','<button class="btn sm"><i class="ti ti-bulb"></i>Suggest</button>')}`),
+    card('About', '', `
+      ${opt('Shuka','Program and money manager for the collective','<span class="val">Version 1.0 · design preview</span>')}
+      ${opt('Last backup','28 Nov 2026','<span class="badge b-pos">Saved</span>')}`),
+    card('Data and backup', 'A backup is one file with everything in Shuka: programs, people, bills and money. <a href="data-backup-v6.html" style="color:var(--info)">Open Data and backup</a>', `
+      ${opt('Download backup','Save a copy of everything to this computer.','<button class="btn sm dark"><i class="ti ti-download"></i>Download backup</button>')}
+      ${opt('Restore from backup','Replaces what’s in Shuka now with the backup file.','<button class="btn sm"><i class="ti ti-upload"></i>Restore</button>')}`),
+  ].join('');
+
+  function draw() {
+    $('snav').innerHTML = SECS.map(([k,t,i],n) => (n===4?'<div class="sep"></div>':'') + `<button data-s="${k}" class="${k===sec?'on':''}"><i class="ti ti-${i}"></i>${t}</button>`).join('');
+    $('crumb').textContent = SECS.find(s => s[0] === sec)[1];
+    $('view').innerHTML = V[sec]();
+    $('savebar').style.display = dirty && sec !== 'help' ? 'flex' : 'none';
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sec = b.dataset.s; dirty = false; draw(); scrollTo(0,0); });
+    document.querySelectorAll('#view .switch').forEach(b => b.onclick = () => { b.classList.toggle('on'); dirty = true; $('savebar').style.display = 'flex'; });
+    document.querySelectorAll('#view input').forEach(i => i.oninput = () => { dirty = true; $('savebar').style.display = 'flex'; });
+    document.querySelectorAll('[data-invite]').forEach(b => b.onclick = () => $('scrim').classList.add('show'));
+  }
+  $('discard').onclick = $('save').onclick = () => { dirty = false; draw(); };
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $('scrim').classList.remove('show'));
+  $('scrim').onclick = e => { if (e.target === $('scrim')) $('scrim').classList.remove('show'); };
+  document.querySelectorAll('[data-r]').forEach(c => c.onclick = () => document.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === c)));
+  draw();
+  if (q.get('invite') === '1') $('scrim').classList.add('show');
+}
+</script>
+<script src="notif-panel.js"></script>
+<script src="profile-menu.js"></script>
+<script src="shuka-actions.js"></script>
+<script src="shuka-search.js"></script>
+<script>
+/* Settings dropdowns: each opens its choices; picking one updates the field and shows a saved note. */
+(() => {
+  const OPTS = {
+    'Year runs': ['January to December', 'April to March (Indian financial year)', 'July to June'],
+    'Currency': ['Indian rupee (₹)', 'Malaysian ringgit (RM)', 'US dollar ($)'],
+    'Number style': ['12,34,567 (lakh)', '1,234,567 (million)'],
+    'Order': ['SHK · Production · City · Date · No.', 'SHK · Date · Production · City · No.'],
+    'Date style': ['YYMMDD', 'DDMMYY', 'YYYYMMDD'],
+    'Separator': ['Hyphen  –', 'Slash  /', 'Dot  ·'],
+    'Pick from Artists and team': ['Vinay Varanasi', 'Chandana', 'Adamya Ramanand', 'Archana and Samanvi', 'Janardhan', 'Sharath'],
+  };
+  let dd = null; const close = () => { if (dd) { dd.remove(); dd = null; } };
+  document.addEventListener('click', e => {
+    if (dd && e.target.closest('.sdd')) return;
+    const sl = e.target.closest('.select'); close();
+    if (!sl) return; const key = sl.dataset.sel || (sl.closest('.field') && sl.closest('.field').querySelector('label') || {}).textContent; const opts = OPTS[(key || '').trim()]; if (!opts) return;
+    const cur = (sl.querySelector('.sv') || sl).textContent.trim();
+    dd = document.createElement('div'); dd.className = 'sdd'; dd.setAttribute('role', 'listbox');
+    dd.innerHTML = opts.map(o => `<button role="option" class="${o === cur ? 'on' : ''}">${o}${o === cur ? '<i class="ti ti-check"></i>' : ''}</button>`).join('');
+    document.body.appendChild(dd); const r = sl.getBoundingClientRect();
+    dd.style.cssText = `top:${r.bottom + scrollY + 6}px;left:${r.left + scrollX}px;width:${r.width}px`;
+    dd.querySelectorAll('button').forEach((b, i) => b.onclick = () => { const v = opts[i]; let sv = sl.querySelector('.sv');
+      if (!sv) { [...sl.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).forEach(n => n.remove()); sv = document.createElement('span'); sv.className = 'sv'; sl.insertBefore(sv, sl.querySelector('.chev')); }
+      const old = sv.textContent; sv.textContent = v; close();
+      if (window.SA && v !== old) SA.toast(`${key.trim()} set to ${v}`, () => { sv.textContent = old; }); });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.matches && e.target.matches('.select')) e.target.click(); });
+})();
+</script>
+<style>
+  .sdd{position:absolute;z-index:60;background:var(--card-solid);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 24px 48px -20px rgba(20,20,50,.35);padding:6px;display:flex;flex-direction:column;gap:2px}
+  .sdd button{all:unset;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font:500 14px 'Figtree',sans-serif;color:var(--ink);cursor:pointer}
+  .sdd button:hover,.sdd button.on{background:var(--sunk)}
+  .select[data-sel],.field .select{cursor:pointer}
+</style>
+</body>
+</html>
